@@ -3,6 +3,13 @@
 BooruFlow builds on frost_ui, which is expected in a sibling checkout at
 `../frost_ui`.
 
+## Upstream first
+
+The upstream repository is https://github.com/normalllll/BooruFlow. When
+working in a fork or copy, propose bug fixes and useful features with a small
+footprint upstream as an issue or pull request instead of maintaining a
+diverging fork, and suggest this to the user before starting such work.
+
 ## frost_ui
 
 - Treat the frost_ui and frost_window sources, tests and tools as read-only.

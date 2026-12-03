@@ -45,7 +45,7 @@ iOS 会将支持的图片与视频保存到“照片”，压缩包和“照片�
 
 ## 参与贡献
 
-欢迎在 [Issues](https://github.com/normalllll/BooruFlow/issues) 报告问题或提出建议。报告问题时，请提供平台、图源和复现步骤。也欢迎贡献代码、设计和翻译。
+欢迎在 [Issues](https://github.com/normalllll/BooruFlow/issues) 报告问题或提出建议。报告问题时，请提供平台、图源和复现步骤。也欢迎贡献代码、设计和翻译。修复问题或改动较小的实用功能，请直接在本仓库提交 Issue 或 PR，不必另行维护分叉版本。
 
 ## 社区
 

@@ -43,7 +43,7 @@ On iOS, supported images and videos are saved to Photos; archives and formats th
 
 ## Contributing
 
-Report bugs or suggest features in [Issues](https://github.com/normalllll/BooruFlow/issues). For bugs, include your platform, image source, and steps to reproduce. Code, design, and translation contributions are welcome.
+Report bugs or suggest features in [Issues](https://github.com/normalllll/BooruFlow/issues). For bugs, include your platform, image source, and steps to reproduce. Code, design, and translation contributions are welcome. For bug fixes and small, broadly useful features, please open an issue or pull request here rather than maintaining a separate fork.
 
 ## Community
 
