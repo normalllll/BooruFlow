@@ -66,6 +66,10 @@ For screenshots of real sources, start the automation entrypoint with
 `--dart-define=BOORUFLOW_REAL_DATA=true` (`flutter run` on iOS and Android). It
 still uses the temporary profile.
 
+To check what survives a restart, launch the automation entrypoint again with
+`--keep-profile` (desktop launch arguments): it starts on the temporary profile
+the previous run left instead of emptying it.
+
 ## UI icon and branding resources
 
 UI icon SVG sources live in `tool/icons/svg`; they are not runtime assets.

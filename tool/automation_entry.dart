@@ -126,6 +126,8 @@ const _keys = {
 // `--real-data` browses the real sources instead of the sample data, still in
 // the isolated profile. iOS and Android get no entrypoint arguments, so
 // `flutter run` there passes `--dart-define=BOORUFLOW_REAL_DATA=true`.
+// `--keep-profile` starts on the isolated profile the last run left, to check
+// what survives a restart.
 Future<void> main(List<String> args) async {
   enableFlutterDriverExtension(
     enableTextEntryEmulation: false,
@@ -150,12 +152,14 @@ Future<void> main(List<String> args) async {
           final kind = Platform.isIOS || Platform.isAndroid
               ? PointerDeviceKind.touch
               : PointerDeviceKind.mouse;
+          // `buttons` 2 is a secondary click, which opens context menus.
           GestureBinding.instance.handlePointerEvent(
             PointerDownEvent(
               pointer: 9001,
               kind: kind,
               device: 9,
               position: at,
+              buttons: _num(request['buttons'] ?? kPrimaryButton).toInt(),
             ),
           );
           GestureBinding.instance.handlePointerEvent(
@@ -274,7 +278,10 @@ Future<void> main(List<String> args) async {
     present(details);
   };
   const realData = bool.fromEnvironment('BOORUFLOW_REAL_DATA');
-  await startSample(sampleData: !realData && !args.contains('--real-data'));
+  await startSample(
+    sampleData: !realData && !args.contains('--real-data'),
+    keepProfile: args.contains('--keep-profile'),
+  );
   // The iOS Simulator session checks the app's bundle identifier.
   _bundleId = (await PackageInfo.fromPlatform()).packageName;
   if (Platform.isAndroid) {

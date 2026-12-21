@@ -15,11 +15,15 @@ Future<void> main() => startSample();
 
 /// Starts the app on sample data. Shared with `tool/automation_entry.dart`,
 /// which passes [sampleData] false to browse the real sources in the same
-/// isolated profile.
-Future<void> startSample({bool sampleData = true}) async {
+/// isolated profile, and [keepProfile] true to start again on what the last
+/// run saved there.
+Future<void> startSample({
+  bool sampleData = true,
+  bool keepProfile = false,
+}) async {
   // One directory, emptied at each start, so runs do not pile up.
   final root = Directory('${Directory.systemTemp.path}/booruflow_sample');
-  if (root.existsSync()) root.deleteSync(recursive: true);
+  if (!keepProfile && root.existsSync()) root.deleteSync(recursive: true);
   root.createSync(recursive: true);
   PathProviderPlatform.instance = _SamplePaths(root);
   await bootstrap(overrides: sampleData ? sampleOverrides : const []);
