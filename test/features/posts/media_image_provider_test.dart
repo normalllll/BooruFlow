@@ -71,7 +71,7 @@ CachedMediaImage storedImage({
   int reloadRevision = 0,
 }) => CachedMediaImage(
   BooruMediaSource(request, mediaStream),
-  store: cache?.imageStore,
+  store: cache == null ? null : _TrackedStore(cache.imageStore),
   retries: retries,
   reloadRevision: reloadRevision,
   decodeBox: decodeWidth == null
@@ -79,13 +79,38 @@ CachedMediaImage storedImage({
       : Size(decodeWidth.toDouble(), double.infinity),
 );
 
-/// Waits for the unawaited write of a fetched picture to land.
-Future<void> stored(File file) async {
-  final deadline = DateTime.now().add(const Duration(seconds: 5));
-  while (!await file.exists()) {
-    if (DateTime.now().isAfter(deadline)) fail("${file.path} was not written");
-    await Future<void>.delayed(const Duration(milliseconds: 10));
+/// The first frame can arrive before the image and its proof are both on
+/// disk. Finish those writes before inspecting or deleting the cache.
+class _TrackedStore implements MediaStore {
+  _TrackedStore(this._store) {
+    addTearDown(flush);
   }
+
+  final MediaStore _store;
+  final _writes = <Future<void>>[];
+
+  @override
+  Future<Uint8List?> read(String key) => _store.read(key);
+
+  @override
+  Future<void> remove(String key) => _store.remove(key);
+
+  @override
+  Future<void> write(String key, Uint8List bytes) {
+    final write = _store.write(key, bytes);
+    _writes.add(write);
+    return write;
+  }
+
+  Future<void> flush() async {
+    await Future.wait(_writes);
+  }
+}
+
+Future<void> waitForCacheWrite(CachedMediaImage provider) async {
+  final store = provider.store as _TrackedStore;
+  expect(store._writes, isNotEmpty);
+  await store.flush();
 }
 
 Stream<MediaFetchEvent> chunks(Uint8List bytes, {int? total}) => Stream.value(
@@ -307,8 +332,9 @@ void main() {
     final image = await load(provider);
     expect(image.image.width, 1);
     image.dispose();
-    await stored(cache);
+    await waitForCacheWrite(provider);
     expect(await cache.readAsBytes(), png);
+    expect(await fileMediaCache(cache).readPng(request), png);
   });
 
   test(
@@ -343,7 +369,7 @@ void main() {
       expect(downloads, 1);
       expect(image.image.width, 1);
       image.dispose();
-      await stored(cache);
+      await waitForCacheWrite(provider);
       expect(await cache.readAsBytes(), png);
       final cached = await load(provider);
       cached.dispose();
@@ -412,14 +438,18 @@ void main() {
   });
 
   test('cache write failure does not hide a valid decoded image', () async {
+    // A missing directory would be created automatically.
+    final blocked = await File('${temp.path}/blocked').create();
     final provider = storedImage(
       request: request,
-      cache: fileMediaCache(File('${temp.path}/missing/image')),
+      cache: fileMediaCache(File('${blocked.path}/image')),
       mediaStream: (_, _) => chunks(png),
     );
     final image = await load(provider);
     expect(image.image.width, 1);
     image.dispose();
+    await waitForCacheWrite(provider);
+    expect(await blocked.length(), 0);
   });
 
   test(
