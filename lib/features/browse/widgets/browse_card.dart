@@ -6,6 +6,7 @@ import 'package:booruflow/core/downloads/download_models.dart'
 import 'package:booruflow/features/booru/booru_logic.dart';
 import 'package:booruflow/features/downloads/logic.dart';
 import 'package:booruflow/features/downloads/services/booru_downloads.dart';
+import 'package:booruflow/features/favorites/favorite_actions.dart';
 import 'package:booruflow/features/posts/media_presentation.dart';
 import 'package:booruflow/features/posts/models/post.dart';
 import 'package:booruflow/features/posts/post_actions.dart';
@@ -201,6 +202,7 @@ class _BrowseCardState extends ConsumerState<BrowseCard> {
               post: post,
               download: _download,
               downloadEnabled: block == null,
+              favorite: favoriteMenuAction(ref, post),
             ),
             if (widget.onRefresh case final refresh?) ...[
               const FrostMenuDivider(),

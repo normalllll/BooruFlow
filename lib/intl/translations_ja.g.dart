@@ -118,6 +118,9 @@ class TranslationsJa extends Translations
       _Translations$verificationPage$ja._(_root);
   @override
   late final _Translations$ugoira$ja ugoira = _Translations$ugoira$ja._(_root);
+  @override
+  late final _Translations$favorites$ja favorites =
+      _Translations$favorites$ja._(_root);
 }
 
 // Path: generic
@@ -1283,6 +1286,8 @@ class _Translations$navigation$ja extends Translations$navigation$en {
   @override
   String get browse => '閲覧';
   @override
+  String get favorites => 'お気に入り';
+  @override
   String get search => '検索';
   @override
   String get tags => 'タグ';
@@ -1510,6 +1515,33 @@ class _Translations$ugoira$ja extends Translations$ugoira$en {
   String get ugoiraEncodeFailed => 'アニメーションをエンコードできませんでした。';
   @override
   String get ugoiraOutputTooLarge => '出力ファイルがサイズの上限を超えています。';
+}
+
+// Path: favorites
+class _Translations$favorites$ja extends Translations$favorites$en {
+  _Translations$favorites$ja._(TranslationsJa root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsJa _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get add => 'お気に入りに追加';
+  @override
+  String get remove => 'お気に入りから削除';
+  @override
+  String get added => 'お気に入りに追加しました';
+  @override
+  String get removed => 'お気に入りから削除しました';
+  @override
+  String get saveFailed => 'お気に入りを保存できませんでした';
+  @override
+  String get empty => 'お気に入りはまだありません';
+  @override
+  String get emptyMessage => 'お気に入りに追加した作品がここに表示されます。';
+  @override
+  String get allSources => 'すべてのサイト';
 }
 
 // Path: downloads.messages
@@ -2722,6 +2754,7 @@ extension on TranslationsJa {
           }) => '進捗${progress}%',
           'frost.listSeparator' => '、',
           'navigation.browse' => '閲覧',
+          'navigation.favorites' => 'お気に入り',
           'navigation.search' => '検索',
           'navigation.tags' => 'タグ',
           'navigation.backToFirst' => '最初のページに戻る',
@@ -2825,6 +2858,14 @@ extension on TranslationsJa {
           'ugoira.ugoiraFrameTooLarge' => 'フレームがサイズの上限を超えています。',
           'ugoira.ugoiraEncodeFailed' => 'アニメーションをエンコードできませんでした。',
           'ugoira.ugoiraOutputTooLarge' => '出力ファイルがサイズの上限を超えています。',
+          'favorites.add' => 'お気に入りに追加',
+          'favorites.remove' => 'お気に入りから削除',
+          'favorites.added' => 'お気に入りに追加しました',
+          'favorites.removed' => 'お気に入りから削除しました',
+          'favorites.saveFailed' => 'お気に入りを保存できませんでした',
+          'favorites.empty' => 'お気に入りはまだありません',
+          'favorites.emptyMessage' => 'お気に入りに追加した作品がここに表示されます。',
+          'favorites.allSources' => 'すべてのサイト',
           _ => null,
         };
   }

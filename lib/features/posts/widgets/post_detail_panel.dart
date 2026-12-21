@@ -7,6 +7,7 @@ import 'package:booruflow/core/media/image_clipboard.dart';
 import 'package:booruflow/features/booru/booru_logic.dart';
 import 'package:booruflow/features/downloads/logic.dart';
 import 'package:booruflow/features/downloads/services/booru_downloads.dart';
+import 'package:booruflow/features/favorites/favorite_actions.dart';
 import 'package:booruflow/features/posts/models/post.dart';
 import 'package:booruflow/features/posts/post_actions.dart';
 import 'package:booruflow/features/search/logic.dart';
@@ -209,6 +210,7 @@ class PostDetailActions extends ConsumerWidget {
     final canCopy = _canCopy(ref);
     final entries = [
       if (folded) ...[
+        favoriteMenuAction(ref, post),
         if (_canOpenOriginal)
           FrostMenuAction(
             t.postDetail.viewOriginal,
@@ -231,6 +233,7 @@ class PostDetailActions extends ConsumerWidget {
         _download(context, ref, text: downloadText),
         const SizedBox(width: FrostGap.related),
         if (!folded) ...[
+          FavoriteButton(post: post),
           if (_canOpenOriginal)
             originalText
                 ? FrostButton.tinted(

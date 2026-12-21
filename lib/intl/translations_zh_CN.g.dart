@@ -121,6 +121,9 @@ class TranslationsZhCn extends Translations
   @override
   late final Translations$ugoira$zh_CN ugoira =
       Translations$ugoira$zh_CN.internal(_root);
+  @override
+  late final Translations$favorites$zh_CN favorites =
+      Translations$favorites$zh_CN.internal(_root);
 }
 
 // Path: generic
@@ -1275,6 +1278,8 @@ class Translations$navigation$zh_CN extends Translations$navigation$en {
   @override
   String get browse => '浏览';
   @override
+  String get favorites => '收藏';
+  @override
   String get search => '搜索';
   @override
   String get tags => '标签';
@@ -1501,6 +1506,33 @@ class Translations$ugoira$zh_CN extends Translations$ugoira$en {
   String get ugoiraEncodeFailed => '动画编码失败。';
   @override
   String get ugoiraOutputTooLarge => '动画编码结果超过大小限制。';
+}
+
+// Path: favorites
+class Translations$favorites$zh_CN extends Translations$favorites$en {
+  Translations$favorites$zh_CN.internal(TranslationsZhCn root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get add => '收藏';
+  @override
+  String get remove => '取消收藏';
+  @override
+  String get added => '已收藏';
+  @override
+  String get removed => '已取消收藏';
+  @override
+  String get saveFailed => '无法保存收藏';
+  @override
+  String get empty => '还没有收藏';
+  @override
+  String get emptyMessage => '收藏的作品会显示在这里。';
+  @override
+  String get allSources => '全部图源';
 }
 
 // Path: downloads.messages
@@ -2689,6 +2721,7 @@ extension on TranslationsZhCn {
           }) => '已完成 ${progress}%',
           'frost.listSeparator' => '，',
           'navigation.browse' => '浏览',
+          'navigation.favorites' => '收藏',
           'navigation.search' => '搜索',
           'navigation.tags' => '标签',
           'navigation.backToFirst' => '回到第一页',
@@ -2791,6 +2824,14 @@ extension on TranslationsZhCn {
           'ugoira.ugoiraFrameTooLarge' => '动画帧超过大小限制。',
           'ugoira.ugoiraEncodeFailed' => '动画编码失败。',
           'ugoira.ugoiraOutputTooLarge' => '动画编码结果超过大小限制。',
+          'favorites.add' => '收藏',
+          'favorites.remove' => '取消收藏',
+          'favorites.added' => '已收藏',
+          'favorites.removed' => '已取消收藏',
+          'favorites.saveFailed' => '无法保存收藏',
+          'favorites.empty' => '还没有收藏',
+          'favorites.emptyMessage' => '收藏的作品会显示在这里。',
+          'favorites.allSources' => '全部图源',
           _ => null,
         };
   }

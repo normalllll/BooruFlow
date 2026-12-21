@@ -8,9 +8,14 @@ part of 'logic.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Where a batch of [sourceId] is saved: a folder of that source, or the app's
+/// own folder when [sourceId] is empty, for a batch of several sources.
 
 @ProviderFor(batchSaveLocation)
 final batchSaveLocationProvider = BatchSaveLocationFamily._();
+
+/// Where a batch of [sourceId] is saved: a folder of that source, or the app's
+/// own folder when [sourceId] is empty, for a batch of several sources.
 
 final class BatchSaveLocationProvider
     extends
@@ -22,6 +27,8 @@ final class BatchSaveLocationProvider
     with
         $FutureModifier<BatchSaveLocation>,
         $FutureProvider<BatchSaveLocation> {
+  /// Where a batch of [sourceId] is saved: a folder of that source, or the app's
+  /// own folder when [sourceId] is empty, for a batch of several sources.
   BatchSaveLocationProvider._({
     required BatchSaveLocationFamily super.from,
     required String super.argument,
@@ -66,7 +73,10 @@ final class BatchSaveLocationProvider
   }
 }
 
-String _$batchSaveLocationHash() => r'57674a2fb2252ff6cf4589831f1e9730ee8ce3c9';
+String _$batchSaveLocationHash() => r'027485391821a007f72b875142bc3ed002a6dc3e';
+
+/// Where a batch of [sourceId] is saved: a folder of that source, or the app's
+/// own folder when [sourceId] is empty, for a batch of several sources.
 
 final class BatchSaveLocationFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<BatchSaveLocation>, String> {
@@ -78,6 +88,9 @@ final class BatchSaveLocationFamily extends $Family
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
+
+  /// Where a batch of [sourceId] is saved: a folder of that source, or the app's
+  /// own folder when [sourceId] is empty, for a batch of several sources.
 
   BatchSaveLocationProvider call(String sourceId) =>
       BatchSaveLocationProvider._(argument: sourceId, from: this);

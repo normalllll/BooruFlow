@@ -396,7 +396,7 @@ void main() {
     },
   );
   testWidgets(
-    'image-only card exposes four context actions and a hover download control',
+    'image-only card exposes its context actions and a hover download control',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -421,6 +421,7 @@ void main() {
           .whereType<FrostMenuAction>();
       expect(entries.map((entry) => entry.label), [
         t.postDetail.download,
+        t.favorites.add,
         t.discovery.copyLink,
         t.frost.openInBrowser,
         t.discovery.searchAuthor,

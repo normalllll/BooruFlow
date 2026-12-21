@@ -644,6 +644,7 @@ frost:
 
 navigation:
   browse: "閲覧"
+  favorites: "お気に入り"
   search: "検索"
   tags: "タグ"
   backToFirst: "最初のページに戻る"
@@ -741,3 +742,13 @@ ugoira:
   ugoiraFrameTooLarge: "フレームがサイズの上限を超えています。"
   ugoiraEncodeFailed: "アニメーションをエンコードできませんでした。"
   ugoiraOutputTooLarge: "出力ファイルがサイズの上限を超えています。"
+
+favorites:
+  add: "お気に入りに追加"
+  remove: "お気に入りから削除"
+  added: "お気に入りに追加しました"
+  removed: "お気に入りから削除しました"
+  saveFailed: "お気に入りを保存できませんでした"
+  empty: "お気に入りはまだありません"
+  emptyMessage: "お気に入りに追加した作品がここに表示されます。"
+  allSources: "すべてのサイト"

@@ -656,6 +656,7 @@ frost:
 
 navigation:
   browse: "Browse"
+  favorites: "Favorites"
   search: "Search"
   tags: "Tags"
   backToFirst: "Back to first page"
@@ -754,3 +755,13 @@ ugoira:
   ugoiraFrameTooLarge: "An animation frame exceeds the size limit."
   ugoiraEncodeFailed: "The animation could not be encoded."
   ugoiraOutputTooLarge: "The encoded animation exceeds the size limit."
+
+favorites:
+  add: "Add to favorites"
+  remove: "Remove from favorites"
+  added: "Added to favorites"
+  removed: "Removed from favorites"
+  saveFailed: "Couldn't save favorites"
+  empty: "No favorites yet"
+  emptyMessage: "Posts you favorite appear here."
+  allSources: "All sources"

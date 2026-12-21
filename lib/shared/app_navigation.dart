@@ -16,6 +16,7 @@ import 'package:go_router/go_router.dart';
 enum AppRoute {
   posts('/'),
   tags('/tags'),
+  favorites('/favorites'),
   about('/about'),
   downloads('/downloads'),
   settings('/settings'),
@@ -48,6 +49,10 @@ const appDestinations = <AppDestination>[
     icon: FrostIconData.glyph(BooruFlowIcons.tags),
   ),
   AppDestination(
+    route: AppRoute.favorites,
+    icon: FrostIconData.glyph(BooruFlowIcons.heart),
+  ),
+  AppDestination(
     route: AppRoute.settings,
     icon: FrostIconData.glyph(BooruFlowIcons.settings),
   ),
@@ -57,6 +62,7 @@ String appDestinationLabel(AppDestination destination) =>
     switch (destination.route) {
       AppRoute.posts => t.navigation.browse,
       AppRoute.tags => t.navigation.tags,
+      AppRoute.favorites => t.navigation.favorites,
       AppRoute.settings => t.navigation.settings,
       _ => '',
     };

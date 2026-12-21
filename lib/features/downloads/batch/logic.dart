@@ -128,6 +128,8 @@ class BatchSaveLocation {
   }
 }
 
+/// Where a batch of [sourceId] is saved: a folder of that source, or the app's
+/// own folder when [sourceId] is empty, for a batch of several sources.
 @riverpod
 Future<BatchSaveLocation> batchSaveLocation(Ref ref, String sourceId) async {
   final custom = ref.watch(
@@ -136,13 +138,13 @@ Future<BatchSaveLocation> batchSaveLocation(Ref ref, String sourceId) async {
   final platform = ref.watch(downloadPlatformProvider);
   if (platform == DownloadPlatform.android) {
     return BatchSaveLocation(
-      root: 'Pictures/BooruFlow/$sourceId',
+      root: p.posix.join('Pictures/BooruFlow', sourceId),
       target: SaveTarget.mediaStore(subdirectory: sourceId),
     );
   }
   if (platform == DownloadPlatform.ios) {
     return BatchSaveLocation(
-      root: '${t.batchDownload.photos}/BooruFlow/$sourceId',
+      root: p.posix.join(t.batchDownload.photos, 'BooruFlow', sourceId),
       target: SaveTarget.photos(subdirectory: sourceId),
     );
   }

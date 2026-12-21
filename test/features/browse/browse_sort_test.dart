@@ -194,6 +194,7 @@ void main() {
   SortOrder sortOf(CollectionKey key) => switch (key.request) {
     FeedCollectionRequest(:final sort) => sort,
     TagSearchCollectionRequest(:final sort) => sort,
+    FavoritesCollectionRequest() => throw StateError('Favorites have no sort'),
   };
 
   final danbooruLike = _source(

@@ -23,6 +23,9 @@ List<FrostMenuEntry> postMenuEntries({
 
   /// False for a post that is saved or already being downloaded.
   bool downloadEnabled = true,
+
+  /// Adds to or removes from favorites; it follows Download.
+  FrostMenuEntry? favorite,
 }) {
   final labels = Translations.of(context);
   final webUrl = post.webUrl;
@@ -51,6 +54,7 @@ List<FrostMenuEntry> postMenuEntries({
       enabled: downloadEnabled,
       onSelected: downloadEnabled ? download : null,
     ),
+    ?favorite,
     FrostMenuAction(
       labels.discovery.copyLink,
       leading: FrostGlyph.icon(appIcons.link),

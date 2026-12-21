@@ -25,6 +25,12 @@ mixin CollectionActions<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   BooruService get service => ref.read(booruServiceProvider);
   BooruSource get source => service.sourceById(sourceId);
 
+  /// What the batch download dialog names the collection after.
+  String get batchName => source.displayName;
+
+  /// Loads the collection for a batch download; null for the source loader.
+  CollectionLoader? get batchLoader => null;
+
   /// Rebuilds this page while a batch download it opened is running.
   void watchBatch() {
     if (_batchRequest case final request?) {
@@ -37,7 +43,8 @@ mixin CollectionActions<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         _batchRequest ??
         BatchDownloadRequest(
           key: collectionKey,
-          sourceName: source.displayName,
+          sourceName: batchName,
+          loader: batchLoader,
         );
     setState(() => _batchRequest = request);
     final done = await showBatchDownloadDialog(context, request);
@@ -85,6 +92,10 @@ mixin CollectionActions<T extends ConsumerStatefulWidget> on ConsumerState<T> {
               pageSize: 40,
             ),
           ),
+        // Favorites are kept on this device and have no address at a source.
+        FavoritesCollectionRequest() => throw UnsupportedError(
+          'Favorites have no web address',
+        ),
       };
       await Clipboard.setData(ClipboardData(text: url));
       if (mounted) FrostToast.copied(t.verificationPage.linkCopied);

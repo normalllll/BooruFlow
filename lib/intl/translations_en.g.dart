@@ -101,6 +101,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final Translations$ugoira$en ugoira = Translations$ugoira$en.internal(
     _root,
   );
+  late final Translations$favorites$en favorites =
+      Translations$favorites$en.internal(_root);
 }
 
 // Path: generic
@@ -1709,6 +1711,9 @@ class Translations$navigation$en {
   /// en: 'Browse'
   String get browse => 'Browse';
 
+  /// en: 'Favorites'
+  String get favorites => 'Favorites';
+
   /// en: 'Search'
   String get search => 'Search';
 
@@ -2025,6 +2030,39 @@ class Translations$ugoira$en {
   /// en: 'The encoded animation exceeds the size limit.'
   String get ugoiraOutputTooLarge =>
       'The encoded animation exceeds the size limit.';
+}
+
+// Path: favorites
+class Translations$favorites$en {
+  Translations$favorites$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Add to favorites'
+  String get add => 'Add to favorites';
+
+  /// en: 'Remove from favorites'
+  String get remove => 'Remove from favorites';
+
+  /// en: 'Added to favorites'
+  String get added => 'Added to favorites';
+
+  /// en: 'Removed from favorites'
+  String get removed => 'Removed from favorites';
+
+  /// en: 'Couldn't save favorites'
+  String get saveFailed => 'Couldn\'t save favorites';
+
+  /// en: 'No favorites yet'
+  String get empty => 'No favorites yet';
+
+  /// en: 'Posts you favorite appear here.'
+  String get emptyMessage => 'Posts you favorite appear here.';
+
+  /// en: 'All sources'
+  String get allSources => 'All sources';
 }
 
 // Path: downloads.messages
@@ -3410,6 +3448,7 @@ extension on Translations {
           }) => '${progress}% complete',
           'frost.listSeparator' => ', ',
           'navigation.browse' => 'Browse',
+          'navigation.favorites' => 'Favorites',
           'navigation.search' => 'Search',
           'navigation.tags' => 'Tags',
           'navigation.backToFirst' => 'Back to first page',
@@ -3529,6 +3568,14 @@ extension on Translations {
           'ugoira.ugoiraEncodeFailed' => 'The animation could not be encoded.',
           'ugoira.ugoiraOutputTooLarge' =>
             'The encoded animation exceeds the size limit.',
+          'favorites.add' => 'Add to favorites',
+          'favorites.remove' => 'Remove from favorites',
+          'favorites.added' => 'Added to favorites',
+          'favorites.removed' => 'Removed from favorites',
+          'favorites.saveFailed' => 'Couldn\'t save favorites',
+          'favorites.empty' => 'No favorites yet',
+          'favorites.emptyMessage' => 'Posts you favorite appear here.',
+          'favorites.allSources' => 'All sources',
           _ => null,
         };
   }

@@ -130,6 +130,7 @@ void main() {
       expect(shell.destinations.map((item) => item.label), [
         'Browse',
         'Tags',
+        'Favorites',
         'Settings',
       ]);
       expect(entry, findsOneWidget);
@@ -234,7 +235,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(AppRouter.currentUri.path, '/downloads');
     expect(AppRouter.currentUri.queryParameters, isEmpty);
-    expect(tester.widget<FrostShell>(find.byType(FrostShell)).selectedIndex, 2);
+    expect(tester.widget<FrostShell>(find.byType(FrostShell)).selectedIndex, 3);
     AppRouter.popRightNavigator();
     await tester.pumpAndSettle();
     expect(AppRouter.currentUri.path, '/settings');

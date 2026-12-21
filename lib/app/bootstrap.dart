@@ -12,6 +12,7 @@ import 'package:booruflow/core/media/encoded_media_cache.dart';
 import 'package:booruflow/core/settings/settings_service.dart';
 import 'package:booruflow/features/booru/services/booru_service.dart';
 import 'package:booruflow/features/downloads/services/booru_downloads.dart';
+import 'package:booruflow/features/favorites/favorites_repository.dart';
 import 'package:booruflow/features/tags/tag_translations_service.dart';
 import 'package:booruflow/intl/locale_preferences.dart';
 import 'package:booruflow/intl/translations.g.dart';
@@ -64,6 +65,7 @@ Future<void> bootstrap({
   );
   await MacosFolderAccess.restore();
   await BooruDownloads.instance.initialize();
+  await FavoritesRepository.instance.initialize();
 
   limitDecodedPictureCache(bytes: 512 << 20, count: 300);
   appPictureStore.trimAutomatically();

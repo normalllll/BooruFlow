@@ -518,7 +518,7 @@ void main() {
   for (final width in [390.0, 720.0, 1024.0, 1440.0]) {
     for (final dark in [false, true]) {
       testWidgets(
-        'first frame and three destinations width=$width dark=$dark',
+        'first frame and the destinations width=$width dark=$dark',
         (tester) async {
           tester.view.physicalSize = Size(width, 900);
           tester.view.devicePixelRatio = 1;
@@ -533,6 +533,7 @@ void main() {
           expect(shell.destinations.map((item) => item.label), [
             'Browse',
             'Tags',
+            'Favorites',
             'Settings',
           ]);
           expect(_captionButton(t.frost.close), findsOneWidget);
@@ -749,10 +750,10 @@ void main() {
         expect(textLeft(source), closeTo(textLeft(recent), .25));
         // Tags fills the content area, so its text starts at the area's
         // keyline, as on the other destinations.
-        // The sidebar is as wide as its longest destination label (Settings);
+        // The sidebar is as wide as its longest destination label (Favorites);
         // Downloads is the entry below them.
         final keyline = textLeft(recent);
-        expect(keyline, closeTo(width < 1200 ? 84 : 234, .25));
+        expect(keyline, closeTo(width < 1200 ? 84 : 248, .25));
         AppRouter.router.go('/downloads');
         await tester.pumpAndSettle();
         final title = find
@@ -906,7 +907,7 @@ void main() {
           expect(shell.atDestinationRoot, isFalse);
           expect(shell.selectedIndex, 1);
           if (!horizontal) {
-            for (final label in ['Browse', 'Tags', 'Settings']) {
+            for (final label in ['Browse', 'Tags', 'Favorites', 'Settings']) {
               expect(find.text(label).hitTestable(), findsNothing);
             }
           }

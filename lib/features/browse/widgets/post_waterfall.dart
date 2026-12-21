@@ -4,6 +4,8 @@ import 'package:booruflow/app/frost_config.dart';
 import 'package:booruflow/core/settings/logic.dart';
 import 'package:booruflow/features/browse/collection_logic.dart';
 import 'package:booruflow/features/browse/widgets/browse_card.dart';
+import 'package:booruflow/features/favorites/favorite_actions.dart'
+    show favoriteIcon;
 import 'package:booruflow/features/posts/models/post.dart';
 import 'package:booruflow/intl/translations.g.dart';
 import 'package:booruflow/shared/app_navigation.dart';
@@ -142,12 +144,18 @@ class PostGrid extends ConsumerWidget {
       ),
       firstLoadSkeleton: BrowseSkeleton(preferredTileWidth: width),
       empty: FrostEmptyState(
-        icon: appIcons.empty,
+        icon: collection.request is FavoritesCollectionRequest
+            ? favoriteIcon
+            : appIcons.empty,
         title: switch ((filtered, collection.request)) {
           (true, _) => labels.discovery.noFilteredPosts,
           (_, TagSearchCollectionRequest()) => labels.discovery.noSearchResults,
+          (_, FavoritesCollectionRequest()) => labels.favorites.empty,
           _ => labels.discovery.noFeedPosts,
         },
+        message: collection.request is FavoritesCollectionRequest
+            ? labels.favorites.emptyMessage
+            : null,
         actionLabel: filtered ? labels.discovery.resetFilters : null,
         onAction: filtered
             ? () => ref.read(settingsProvider.notifier).setRatings(const [])

@@ -51,6 +51,14 @@ final class TagSearchCollectionRequest extends PostCollectionRequest {
   List<Object?> get identity => ['search', sort.name, ...tags];
 }
 
+/// The favorites saved on this device. They load from FavoritesRepository,
+/// never from a source; an empty [CollectionKey.sourceId] lists every source.
+final class FavoritesCollectionRequest extends PostCollectionRequest {
+  const FavoritesCollectionRequest();
+  @override
+  List<Object?> get identity => const ['favorites'];
+}
+
 final class CollectionKey {
   CollectionKey({
     required this.sourceId,
@@ -103,9 +111,9 @@ Future<PostPage> loadCollection(
 }) {
   service ??= BooruService.instance;
   final engine = service.engine;
-  final ratings = ratingsForSource(
+  List<ContentRating> ratings() => ratingsForSource(
     key,
-    service.sourceById(key.sourceId).capabilities.ratings,
+    service!.sourceById(key.sourceId).capabilities.ratings,
   );
   return switch (key.request) {
     FeedCollectionRequest(
@@ -121,7 +129,7 @@ Future<PostPage> loadCollection(
           range: range,
           date: date,
           sort: kind == FeedKind.all ? sort : null,
-          ratings: ratings,
+          ratings: ratings(),
           pageSize: 40,
           cursor: cursor,
         ),
@@ -131,10 +139,15 @@ Future<PostPage> loadCollection(
         sourceId: key.sourceId,
         queryText: tags.join(' '),
         sort: sort,
-        ratings: ratings,
+        ratings: ratings(),
         pageSize: 40,
         cursor: cursor,
       ),
+    ),
+    FavoritesCollectionRequest() => throw ArgumentError.value(
+      key.value,
+      'key',
+      'Favorites load from FavoritesRepository, not from a source',
     ),
   };
 }

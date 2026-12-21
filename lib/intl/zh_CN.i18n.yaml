@@ -644,6 +644,7 @@ frost:
 
 navigation:
   browse: "浏览"
+  favorites: "收藏"
   search: "搜索"
   tags: "标签"
   backToFirst: "回到第一页"
@@ -741,3 +742,13 @@ ugoira:
   ugoiraFrameTooLarge: "动画帧超过大小限制。"
   ugoiraEncodeFailed: "动画编码失败。"
   ugoiraOutputTooLarge: "动画编码结果超过大小限制。"
+
+favorites:
+  add: "收藏"
+  remove: "取消收藏"
+  added: "已收藏"
+  removed: "已取消收藏"
+  saveFailed: "无法保存收藏"
+  empty: "还没有收藏"
+  emptyMessage: "收藏的作品会显示在这里。"
+  allSources: "全部图源"

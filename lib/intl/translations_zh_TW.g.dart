@@ -121,6 +121,9 @@ class TranslationsZhTw extends Translations
   @override
   late final Translations$ugoira$zh_TW ugoira =
       Translations$ugoira$zh_TW.internal(_root);
+  @override
+  late final Translations$favorites$zh_TW favorites =
+      Translations$favorites$zh_TW.internal(_root);
 }
 
 // Path: generic
@@ -1274,6 +1277,8 @@ class Translations$navigation$zh_TW extends Translations$navigation$en {
   @override
   String get browse => '瀏覽';
   @override
+  String get favorites => '收藏';
+  @override
   String get search => '搜尋';
   @override
   String get tags => '標籤';
@@ -1500,6 +1505,33 @@ class Translations$ugoira$zh_TW extends Translations$ugoira$en {
   String get ugoiraEncodeFailed => '動畫編碼失敗。';
   @override
   String get ugoiraOutputTooLarge => '動畫編碼結果超過大小限制。';
+}
+
+// Path: favorites
+class Translations$favorites$zh_TW extends Translations$favorites$en {
+  Translations$favorites$zh_TW.internal(TranslationsZhTw root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsZhTw _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get add => '加入收藏';
+  @override
+  String get remove => '取消收藏';
+  @override
+  String get added => '已加入收藏';
+  @override
+  String get removed => '已取消收藏';
+  @override
+  String get saveFailed => '無法儲存收藏';
+  @override
+  String get empty => '還沒有收藏';
+  @override
+  String get emptyMessage => '收藏的作品會顯示在這裡。';
+  @override
+  String get allSources => '所有圖源';
 }
 
 // Path: downloads.messages
@@ -2690,6 +2722,7 @@ extension on TranslationsZhTw {
           }) => '已完成 ${progress}%',
           'frost.listSeparator' => '，',
           'navigation.browse' => '瀏覽',
+          'navigation.favorites' => '收藏',
           'navigation.search' => '搜尋',
           'navigation.tags' => '標籤',
           'navigation.backToFirst' => '回到第一頁',
@@ -2792,6 +2825,14 @@ extension on TranslationsZhTw {
           'ugoira.ugoiraFrameTooLarge' => '動畫影格超過大小限制。',
           'ugoira.ugoiraEncodeFailed' => '動畫編碼失敗。',
           'ugoira.ugoiraOutputTooLarge' => '動畫編碼結果超過大小限制。',
+          'favorites.add' => '加入收藏',
+          'favorites.remove' => '取消收藏',
+          'favorites.added' => '已加入收藏',
+          'favorites.removed' => '已取消收藏',
+          'favorites.saveFailed' => '無法儲存收藏',
+          'favorites.empty' => '還沒有收藏',
+          'favorites.emptyMessage' => '收藏的作品會顯示在這裡。',
+          'favorites.allSources' => '所有圖源',
           _ => null,
         };
   }
