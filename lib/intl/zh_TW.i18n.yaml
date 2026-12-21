@@ -21,6 +21,7 @@ booruError:
   authenticationRequired: 請登入目前圖源後重試。
   authenticationRejected: 圖源拒絕了帳號憑證。
   permissionDenied: 圖源拒絕存取此資源。
+  anonymousAccessRefused: "圖源拒絕了未登入的存取，請稍後再試。"
   rateLimited: "圖源暫時限制了請求，稍後會自動恢復。"
   challengeRequired: "圖源要求瀏覽器驗證。可嘗試在瀏覽器中開啟圖源完成驗證，或選擇其他圖源。"
   routeUnavailable: "目前網域沒有可用路由。請在網路設定中重新整理路由；不會改用系統 DNS。"

@@ -2999,6 +2999,7 @@ impl SseDecode for crate::api::booru_models::BooruProtocol {
             2 => crate::api::booru_models::BooruProtocol::GelbooruDapi,
             3 => crate::api::booru_models::BooruProtocol::WallhavenV1,
             4 => crate::api::booru_models::BooruProtocol::AnimePicturesV3,
+            5 => crate::api::booru_models::BooruProtocol::Zerochan,
             _ => unreachable!("Invalid variant for BooruProtocol: {}", inner),
         };
     }
@@ -4917,6 +4918,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::booru_models::BooruProtocol {
             Self::GelbooruDapi => 2.into_dart(),
             Self::WallhavenV1 => 3.into_dart(),
             Self::AnimePicturesV3 => 4.into_dart(),
+            Self::Zerochan => 5.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -6371,6 +6373,7 @@ impl SseEncode for crate::api::booru_models::BooruProtocol {
                 crate::api::booru_models::BooruProtocol::GelbooruDapi => 2,
                 crate::api::booru_models::BooruProtocol::WallhavenV1 => 3,
                 crate::api::booru_models::BooruProtocol::AnimePicturesV3 => 4,
+                crate::api::booru_models::BooruProtocol::Zerochan => 5,
                 _ => {
                     unimplemented!("");
                 }

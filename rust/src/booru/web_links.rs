@@ -1,6 +1,6 @@
 use crate::api::booru_models::{ContentRating, FeedKind, FeedRequest, SearchRequest};
 use crate::booru::adapters::common::with_sort_tag;
-use crate::booru::adapters::{anime_pictures, danbooru, gelbooru, moebooru, wallhaven};
+use crate::booru::adapters::{anime_pictures, danbooru, gelbooru, moebooru, wallhaven, zerochan};
 use crate::booru::discovery::{
     parse_date, period, scale, validate_feed, validate_search_sort, wallhaven_purity_bits,
 };
@@ -84,6 +84,15 @@ pub fn search_url(source: &SourceDefinition, request: &SearchRequest) -> BooruRe
             }
             if let Some(order_by) = anime_pictures::order_by(request.sort)? {
                 url.query_pairs_mut().append_pair("order_by", order_by);
+            }
+            url
+        }
+        ProtocolFamily::Zerochan => {
+            let tags = zerochan::query_tags(query);
+            let mut url = website(source, &format!("/{}", zerochan::gallery_path(&tags)))?;
+            if !tags.is_empty() {
+                url.query_pairs_mut()
+                    .append_pair("s", zerochan::sort_parameter(request.sort)?);
             }
             url
         }
@@ -208,6 +217,29 @@ mod tests {
             cursor: Some("private-api-cursor".into()),
         }
     }
+    /// The tag query a link carries; Zerochan keeps it in the path.
+    fn tag_query(definition: &SourceDefinition, raw: &str) -> String {
+        let (path, params) = parts(raw);
+        match definition.family {
+            ProtocolFamily::Wallhaven => params["q"].clone(),
+            ProtocolFamily::AnimePictures => params["search_tag"].clone(),
+            ProtocolFamily::Zerochan => path
+                .trim_start_matches('/')
+                .split(',')
+                .map(|tag| {
+                    url::form_urlencoded::parse(format!("t={tag}").as_bytes())
+                        .next()
+                        .unwrap()
+                        .1
+                        .replace(' ', "_")
+                })
+                .collect::<Vec<_>>()
+                .join(" "),
+            ProtocolFamily::Gelbooru | ProtocolFamily::Danbooru | ProtocolFamily::Moebooru => {
+                params["tags"].clone()
+            }
+        }
+    }
     fn parts(raw: &str) -> (String, BTreeMap<String, String>) {
         let url = Url::parse(raw).unwrap();
         (
@@ -230,13 +262,7 @@ mod tests {
             assert_eq!(url.username(), "");
             assert!(url.password().is_none() && url.fragment().is_none());
             assert!(!raw.contains("private-api-cursor") && !raw.contains("api_key"));
-            let (_, params) = parts(&raw);
-            let key = match definition.family {
-                ProtocolFamily::Wallhaven => "q",
-                ProtocolFamily::AnimePictures => "search_tag",
-                _ => "tags",
-            };
-            assert_eq!(params[key], "sky 色彩 #blue & score:>10");
+            assert_eq!(tag_query(&definition, &raw), "sky 色彩 #blue & score:>10");
         }
     }
     #[test]
@@ -306,19 +332,14 @@ mod tests {
     #[test]
     fn every_declared_sort_reaches_the_search_and_feed_links() {
         for definition in builtin_sources() {
-            let tags_key = match definition.family {
-                ProtocolFamily::Wallhaven => "q",
-                ProtocolFamily::AnimePictures => "search_tag",
-                ProtocolFamily::Gelbooru | ProtocolFamily::Danbooru | ProtocolFamily::Moebooru => {
-                    "tags"
-                }
-            };
             let mut distinct = std::collections::BTreeSet::new();
             for option in &definition.capabilities.sorts.search {
                 let mut request = search(definition.id);
                 request.sort = option.order;
-                let (_, params) = parts(&search_url(&definition, &request).unwrap());
-                assert_eq!(params[tags_key].split(' ').next(), Some("sky"));
+                let raw = search_url(&definition, &request).unwrap();
+                let (_, params) = parts(&raw);
+                let tags = tag_query(&definition, &raw);
+                assert_eq!(tags.split(' ').next(), Some("sky"));
                 let sorting = match definition.family {
                     ProtocolFamily::Wallhaven => {
                         format!("{}/{}", params["sorting"], params["order"])
@@ -326,7 +347,8 @@ mod tests {
                     ProtocolFamily::AnimePictures => {
                         params.get("order_by").cloned().unwrap_or_default()
                     }
-                    _ => params[tags_key].replace("sky 色彩 #blue & score:>10", ""),
+                    ProtocolFamily::Zerochan => params["s"].clone(),
+                    _ => tags.replace("sky 色彩 #blue & score:>10", ""),
                 };
                 assert!(
                     distinct.insert(sorting.clone()),
@@ -372,6 +394,19 @@ mod tests {
             "tag_num"
         );
         assert!(!link("anime_pictures", SortOrder::Latest).contains_key("order_by"));
+        assert_eq!(link("zerochan", SortOrder::Latest)["s"], "id");
+        assert_eq!(link("zerochan", SortOrder::Favorites)["s"], "fav");
+        let mut request = search("zerochan");
+        request.query_text = "Fate/stay_night Blue_Sky".into();
+        assert_eq!(
+            search_url(&source("zerochan"), &request).unwrap(),
+            "https://www.zerochan.net/Fate%2Fstay+night,Blue+Sky?s=id"
+        );
+        let request = feed("zerochan", FeedKind::All, None);
+        assert_eq!(
+            feed_url(&source("zerochan"), &request).unwrap(),
+            "https://www.zerochan.net/"
+        );
         let user_sorted = |id: &str, text: &str| {
             let mut request = search(id);
             request.query_text = text.into();

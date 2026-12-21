@@ -81,6 +81,14 @@ pub fn sort_capabilities(source: &SourceDefinition) -> SortCapabilities {
         ProtocolFamily::AnimePictures => {
             options(&[Latest, Score, Views], &[Oldest, FileSize, TagCount])
         }
+        // The site-wide gallery is ordered only by recency; tag galleries
+        // also by favorites.
+        ProtocolFamily::Zerochan => {
+            return SortCapabilities {
+                feed: options(&[Latest], &[]),
+                search: options(&[Latest, Favorites], &[]),
+            };
+        }
     };
     SortCapabilities {
         feed: list.clone(),
@@ -150,6 +158,11 @@ mod tests {
                 "anime_pictures",
                 list(&[Latest, Score, Views], &[Oldest, FileSize, TagCount]),
                 None,
+            ),
+            (
+                "zerochan",
+                list(&[Latest, Favorites], &[]),
+                Some(list(&[Latest], &[])),
             ),
         ];
         let sources = builtin_sources();

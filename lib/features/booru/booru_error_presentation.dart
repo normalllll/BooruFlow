@@ -38,6 +38,10 @@ String describeBooruError(Object? error, {bool includeDiagnostics = true}) {
           ),
         _ when booruError.userMessageKey == 'booru.error.routeUnavailable' =>
           t.booruError.routeUnavailable,
+        _
+            when booruError.userMessageKey ==
+                'booru.error.anonymousAccessRefused' =>
+          t.booruError.anonymousAccessRefused,
         BooruErrorCode.invalidRequest => t.booruError.invalidRequest,
         BooruErrorCode.unsupportedCapability =>
           t.booruError.unsupportedCapability,

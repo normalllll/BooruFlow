@@ -185,6 +185,9 @@ class _Translations$booruError$ja extends Translations$booruError$en {
   @override
   String get permissionDenied => '画像ソースがこのリソースへのアクセスを拒否しました。';
   @override
+  String get anonymousAccessRefused =>
+      '画像ソースがアカウントなしのアクセスを拒否しました。時間をおいて再試行してください。';
+  @override
   String get rateLimited => '画像ソースが一時的にリクエストを制限しています。しばらくお待ちください。';
   @override
   String get challengeRequired =>
@@ -2033,6 +2036,8 @@ extension on TranslationsJa {
           'booruError.authenticationRequired' => 'この画像ソースにログインしてから再試行してください。',
           'booruError.authenticationRejected' => '画像ソースがアカウント認証情報を拒否しました。',
           'booruError.permissionDenied' => '画像ソースがこのリソースへのアクセスを拒否しました。',
+          'booruError.anonymousAccessRefused' =>
+            '画像ソースがアカウントなしのアクセスを拒否しました。時間をおいて再試行してください。',
           'booruError.rateLimited' => '画像ソースが一時的にリクエストを制限しています。しばらくお待ちください。',
           'booruError.challengeRequired' =>
             '画像ソースでブラウザによる確認が必要です。ブラウザで開いて確認を完了するか、別の画像ソースを選択してください。',
@@ -2667,10 +2672,10 @@ extension on TranslationsJa {
           'frost.refreshComplete' => '更新しました',
           'frost.refreshFailed' => '更新できませんでした',
           'frost.previous' => '前へ',
-          'frost.next' => '次へ',
           _ => null,
         } ??
         switch (path) {
+          'frost.next' => '次へ',
           'frost.back' => '戻る',
           'frost.more' => 'その他',
           'frost.expandNavigation' => 'サイドバーを開く',

@@ -1,0 +1,49 @@
+{
+  "query": "Scener",
+  "language": "en",
+  "time": 0.00069880485534668,
+  "suggestions": [
+    {
+      "value": "Scenery",
+      "marked": "<em>Scener</em>y",
+      "type": "Theme",
+      "thumb": 292708,
+      "total": 18431,
+      "icon": "theme"
+    },
+    {
+      "value": "Scenery Focus",
+      "marked": "<em>Scener</em>y Focus",
+      "type": "Theme",
+      "thumb": 4010696,
+      "total": 470,
+      "icon": "theme",
+      "parent": "Scenery"
+    },
+    {
+      "value": "Scenery6 -girls momentaly romance-",
+      "marked": "<em>Scener</em>y6 -girls momentaly romance-",
+      "type": "Artbook",
+      "thumb": 2693507,
+      "total": 20,
+      "icon": "series",
+      "parent": "Fuumi (Radial Engine)"
+    },
+    {
+      "value": "Scenery",
+      "alias": "<em>Scener</em>",
+      "type": "Theme",
+      "thumb": 292708,
+      "total": 18431,
+      "icon": "theme"
+    },
+    {
+      "value": "Haikei、Natsu ni Oboreru",
+      "alias": "<em>Scener</em>y Indulge In Summer",
+      "type": "Source",
+      "thumb": 1582279,
+      "total": 1,
+      "icon": "source"
+    }
+  ]
+}

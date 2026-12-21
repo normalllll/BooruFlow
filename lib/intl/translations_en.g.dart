@@ -187,6 +187,10 @@ class Translations$booruError$en {
   /// en: 'The source denied access to this resource.'
   String get permissionDenied => 'The source denied access to this resource.';
 
+  /// en: 'The source refused access without an account. Try again later.'
+  String get anonymousAccessRefused =>
+      'The source refused access without an account. Try again later.';
+
   /// en: 'The source is limiting requests. Access will resume shortly.'
   String get rateLimited =>
       'The source is limiting requests. Access will resume shortly.';
@@ -2668,6 +2672,8 @@ extension on Translations {
             'The source rejected the account credentials.',
           'booruError.permissionDenied' =>
             'The source denied access to this resource.',
+          'booruError.anonymousAccessRefused' =>
+            'The source refused access without an account. Try again later.',
           'booruError.rateLimited' =>
             'The source is limiting requests. Access will resume shortly.',
           'booruError.challengeRequired' => 'The source requires browser verification. Try opening it in a browser to complete verification, or choose another source.',
@@ -3347,10 +3353,10 @@ extension on Translations {
           'frost.refreshComplete' => 'Refresh complete',
           'frost.refreshFailed' => 'Refresh failed',
           'frost.previous' => 'Previous',
-          'frost.next' => 'Next',
           _ => null,
         } ??
         switch (path) {
+          'frost.next' => 'Next',
           'frost.back' => 'Back',
           'frost.more' => 'More',
           'frost.expandNavigation' => 'Expand sidebar',

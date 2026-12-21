@@ -31,6 +31,24 @@ void main() {
     details: 'stage=webview-create\nHRESULT 0x8007139F',
   );
 
+  test('a refusal of anonymous access says so instead of a generic denial', () {
+    const refused = BooruError(
+      code: BooruErrorCode.permissionDenied,
+      sourceId: 'zerochan',
+      userMessageKey: 'booru.error.anonymousAccessRefused',
+      diagnosticId: 'refused',
+      httpStatus: 503,
+    );
+    expect(
+      describeBooruError(refused, includeDiagnostics: false),
+      t.booruError.anonymousAccessRefused,
+    );
+    expect(
+      t.booruError.anonymousAccessRefused,
+      isNot(t.booruError.permissionDenied),
+    );
+  });
+
   test(
     'native window failure exposes its cause without a runtime install hint',
     () {

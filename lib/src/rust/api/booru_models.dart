@@ -155,6 +155,7 @@ enum BooruProtocol {
   gelbooruDapi,
   wallhavenV1,
   animePicturesV3,
+  zerochan,
 }
 
 class BooruSource {

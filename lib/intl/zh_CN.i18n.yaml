@@ -21,6 +21,7 @@ booruError:
   authenticationRequired: 请登录当前图源后重试。
   authenticationRejected: 图源拒绝了账号凭据。
   permissionDenied: 图源拒绝访问此资源。
+  anonymousAccessRefused: "图源拒绝了未登录的访问，请稍后重试。"
   rateLimited: "图源暂时限制了请求，稍后会自动恢复。"
   challengeRequired: "图源要求浏览器验证。可尝试在浏览器中打开图源完成验证，或选择其他图源。"
   routeUnavailable: "当前域名没有可用路由。请在网络设置中刷新路由；不会回退到系统 DNS。"

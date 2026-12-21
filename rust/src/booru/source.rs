@@ -10,6 +10,7 @@ pub enum ProtocolFamily {
     Gelbooru,
     Wallhaven,
     AnimePictures,
+    Zerochan,
 }
 
 #[derive(Debug, Clone)]
@@ -41,6 +42,7 @@ impl SourceDefinition {
                 ProtocolFamily::Gelbooru => BooruProtocol::GelbooruDapi,
                 ProtocolFamily::Wallhaven => BooruProtocol::WallhavenV1,
                 ProtocolFamily::AnimePictures => BooruProtocol::AnimePicturesV3,
+                ProtocolFamily::Zerochan => BooruProtocol::Zerochan,
             },
             enabled_by_default: self.enabled_by_default,
             is_ai_source: self.is_ai_source,
@@ -235,6 +237,34 @@ pub fn builtin_sources() -> Vec<SourceDefinition> {
             is_ai_source: false,
             capabilities: capabilities(all_ratings, AuthKind::WebSession, false, false, true),
         },
+        SourceDefinition {
+            id: "zerochan",
+            display_name: "Zerochan",
+            family: ProtocolFamily::Zerochan,
+            api_base: "https://www.zerochan.net",
+            web_base: "https://www.zerochan.net",
+            referer: "https://www.zerochan.net/",
+            allowed_hosts: &["www.zerochan.net", "zerochan.net"],
+            // Pictures are served from numbered hosts such as s1 and s3, and
+            // originals from static.
+            allowed_host_suffixes: &["zerochan.net"],
+            max_page_size: crate::booru::adapters::zerochan::PAGE_SIZE,
+            // The site allows 60 requests a minute. Spacing them 1.2 s apart
+            // leaves room for connection retries inside that limit.
+            requests_per_minute: 50,
+            max_concurrency: 2,
+            enabled_by_default: true,
+            is_ai_source: false,
+            // Zerochan publishes no rating, so its posts pass only when no
+            // rating restriction is chosen.
+            capabilities: capabilities(
+                vec![ContentRating::Unknown],
+                AuthKind::None,
+                true,
+                false,
+                false,
+            ),
+        },
     ];
     for source in &mut sources {
         source.capabilities.discovery = crate::booru::discovery::capabilities(source);
@@ -251,13 +281,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn registry_has_eight_unique_sources() {
+    fn registry_has_nine_unique_sources() {
         let sources = builtin_sources();
         let mut ids = sources.iter().map(|source| source.id).collect::<Vec<_>>();
         ids.sort_unstable();
         ids.dedup();
-        assert_eq!(sources.len(), 8);
-        assert_eq!(ids.len(), 8);
+        assert_eq!(sources.len(), 9);
+        assert_eq!(ids.len(), 9);
     }
 
     #[test]

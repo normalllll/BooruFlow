@@ -52,6 +52,8 @@ pub fn capabilities(source: &SourceDefinition) -> DiscoveryCapabilities {
             caps.time_basis = PopularTimeBasis::SourceActivityWindow;
         }
         ProtocolFamily::AnimePictures => {}
+        // Each suggestion request counts against the site's rate limit.
+        ProtocolFamily::Zerochan => caps.autocomplete_min_chars = 2,
     }
     caps
 }
@@ -396,6 +398,8 @@ mod tests {
             all.kind = FeedKind::All;
             all.range = None;
             all.sort = None;
+            // No rating restriction, which every source accepts.
+            all.ratings.clear();
             assert!(validate_feed(&source, &all).is_err(), "{}", source.id);
             for option in &source.capabilities.sorts.feed {
                 all.sort = Some(option.order);

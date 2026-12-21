@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Scenery - Zerochan Anime Image Board</title>
+  <link>http://www.zerochan.net/Scenery</link>
+  <atom:link href="http://www.zerochan.net/Scenery?p=1&amp;l=100&amp;s=id&amp;xml" rel="self" type="application/rss+xml" />
+  <description>An image that focuses more on the scenery and landscape itself, rather than on the character.. Zerochan has 18,431 Scenery anime images, and many more in its gallery. </description>
+  <atom:link rel="next" href="?l=100&amp;s=id&amp;xml=&amp;p=2" />
+  <item>
+    <title>Granblue Fantasy</title>
+    <link>http://www.zerochan.net/4743249</link>
+    <summary type="xhtml">&lt;img src=&quot;https://s3.zerochan.net/240/49/14/4743249.avif&quot; alt=&quot;&quot; /&gt;</summary>
+    <guid>http://www.zerochan.net/4743249</guid>
+    <media:title>Granblue Fantasy</media:title>
+    <media:thumbnail url="https://s3.zerochan.net/240/49/14/4743249.avif" />
+    <media:content url="https://s1.zerochan.net/600/49/14/4743249.jpg" width="3876" height="3186" expression="sample" />
+    <media:keywords>
+	Castle, Magic, Scan, Tree, Self Scanned, Mountains, Building, Fantasy, Scenery, Magic Circle, Outdoors, Nature, Text, No
+	People, Official Art, Japanese Text, Cygames, No Character, Granblue Fantasy, Minaba Hideo, Scenery Focus, Granblue
+	Fantasy - Graphic Archive
+    </media:keywords>
+  </item>
+  <item>
+    <title>Foreigner (Abigail Williams)</title>
+    <link>http://www.zerochan.net/4742194</link>
+    <summary type="xhtml">&lt;img src=&quot;https://s3.zerochan.net/240/44/43/4742194.avif&quot; alt=&quot;&quot; /&gt;</summary>
+    <guid>http://www.zerochan.net/4742194</guid>
+    <media:title>Foreigner (Abigail Williams)</media:title>
+    <media:thumbnail url="https://s3.zerochan.net/240/44/43/4742194.avif" />
+    <media:content url="https://s1.zerochan.net/600/44/43/4742194.jpg" width="2394" height="1280" expression="sample" />
+    <media:keywords>
+	Female, Long Hair, Blue Eyes, Blonde Hair, Street, Scenery, Outdoors, Solo, Sign, Traffic Sign, Straight Hair, Sign
+	Board, Fate/Grand Order, Foreigner (Abigail Williams), Pixiv Id 108090201
+    </media:keywords>
+  </item>
+  <item>
+    <title>Sakimori</title>
+    <link>http://www.zerochan.net/4742147</link>
+    <summary type="xhtml">&lt;img src=&quot;https://s3.zerochan.net/240/47/42/4742147.avif&quot; alt=&quot;&quot; /&gt;</summary>
+    <guid>http://www.zerochan.net/4742147</guid>
+    <media:title>Sakimori</media:title>
+    <media:thumbnail url="https://s3.zerochan.net/240/47/42/4742147.avif" />
+    <media:content url="https://s1.zerochan.net/600/47/42/4742147.jpg" width="1900" height="1108" expression="sample" />
+    <media:keywords>
+	Female, Sunset, Dress, Long Hair, Shadow, Black Hair, Clouds, Grass, Wind, Sky, Path, Ahoge, Dutch Angle, Scenery,
+	Outdoors, Original, Nature, Pixiv, Solo, Afternoon, Looking Back, Sakimori, Capelet, Instrument Case, Flowing Hair,
+	Guitar Case, Desktop Wallpaper
+    </media:keywords>
+  </item>
+</channel>
+</rss>

@@ -13,6 +13,7 @@ use crate::booru::adapters::danbooru::DanbooruAdapter;
 use crate::booru::adapters::gelbooru::GelbooruAdapter;
 use crate::booru::adapters::moebooru::MoebooruAdapter;
 use crate::booru::adapters::wallhaven::WallhavenAdapter;
+use crate::booru::adapters::zerochan::ZerochanAdapter;
 use crate::booru::auth::credential::auth_schema;
 use crate::booru::auth::SessionStore;
 use crate::booru::error::{BooruError, BooruErrorCode, BooruResult};
@@ -60,6 +61,7 @@ impl BooruEngine {
                     ProtocolFamily::AnimePictures => {
                         Arc::new(AnimePicturesAdapter::new(definition))
                     }
+                    ProtocolFamily::Zerochan => Arc::new(ZerochanAdapter::new(definition)),
                 }
             })
             .collect();
@@ -1010,7 +1012,7 @@ impl BooruEngine {
 /// The file `variant` of a post that already lists it, with the post-level
 /// original facts filling what the variant leaves out. None when the post has
 /// no usable file of that kind, which means the caller must fetch it again.
-fn media_from_post(post: &BooruPost, variant: MediaVariantKind) -> Option<MediaVariant> {
+pub(crate) fn media_from_post(post: &BooruPost, variant: MediaVariantKind) -> Option<MediaVariant> {
     let media = post.media.iter().find(|item| item.kind == variant)?;
     if reqwest::Url::parse(&media.url).is_err() {
         return None;
@@ -1546,7 +1548,8 @@ mod tests {
                 "aibooru",
                 "gelbooru",
                 "wallhaven",
-                "anime_pictures"
+                "anime_pictures",
+                "zerochan"
             ]
         );
     }

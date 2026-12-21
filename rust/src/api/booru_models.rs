@@ -69,6 +69,7 @@ pub enum BooruProtocol {
     GelbooruDapi,
     WallhavenV1,
     AnimePicturesV3,
+    Zerochan,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
