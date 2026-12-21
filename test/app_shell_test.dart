@@ -567,7 +567,7 @@ void main() {
           expect(tester.getSize(_captionButton(t.frost.close)).height, 40);
           final pageHeader = tester.getRect(find.byType(FrostPageHeader));
           expect(pageHeader.top, 40);
-          expect(pageHeader.height, width < 600 ? 48 : 52);
+          expect(pageHeader.height, sidebar ? 52 : 48);
           expect(find.text('BooruFlow'), findsOneWidget);
           expect(
             FrostThemeTokens.of(

@@ -17,7 +17,7 @@ dependencies:
     git:
       url: &frost https://github.com/normalllll/frost_ui.git
       path: packages/frost_ui
-      ref: &frost_ref dd0fa30eae16a45df7228ed529ecb7dd19db1f36
+      ref: &frost_ref 3066a436c20c04d657186eef24c72ab5c0689ea6
   frost_data:
     git: {url: *frost, path: packages/frost_data, ref: *frost_ref}
   flutter_media_cache:

@@ -434,7 +434,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage>
                 shape: FrostClickShape.rounded(
                   FrostRadius.borderRadius(radius),
                 ),
-                onTap: play ?? () => _open(post),
+                onPressed: play ?? () => _open(post),
                 child: heroTag == null
                     ? image
                     : FrostMediaHero(

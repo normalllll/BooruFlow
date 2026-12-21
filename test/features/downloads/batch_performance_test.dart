@@ -348,7 +348,7 @@ void main() {
                 (e.renderObject! as RenderBox).size.height;
             return area(a).compareTo(area(b));
           });
-      (surfaces.first.widget as FrostClickSurface).onTap!();
+      (surfaces.first.widget as FrostClickSurface).onPressed!();
       expect(scroll.pixels, 500);
       await tester.pump();
       expect(scroll.pixels, 500);
