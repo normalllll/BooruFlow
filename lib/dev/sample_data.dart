@@ -311,6 +311,8 @@ class SampleEngine implements BooruEngine {
       expectedBytesDecimal: file.byteLengthDecimal,
       allowedMediaKinds: const [MediaKind.image],
       filename: '${post.postId}.${file.extension_}',
+      originalFilename:
+          '${Uri.decodeComponent(Uri.parse(file.url).pathSegments.last.split('.').first)}.${file.extension_}',
     );
   }
 

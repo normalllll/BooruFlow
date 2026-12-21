@@ -11,6 +11,9 @@ import 'package:path/path.dart' as p;
 final class DesktopMediaSaver implements MediaSaver {
   const DesktopMediaSaver();
 
+  // A name already taken by another file gets a numbered suffix, for single
+  // and batch downloads alike: names from the source can repeat across posts.
+  // The same file saved again is reused instead.
   @override
   Future<SaveResult> saveDownloadedFile({
     required DownloadJob job,
@@ -26,44 +29,33 @@ final class DesktopMediaSaver implements MediaSaver {
       );
     }
 
-    if (job.batchId != null) {
-      return _withUniqueDestination(
-        destinationDirectory,
-        job.filename,
-        (destination) async {
-          final moved = await moveFileWithFallback(
-            source: source,
-            destination: destination,
-          );
-          return SaveResult(path: moved.path, bytesWritten: file.bytesWritten);
-        },
-        matches: (destination) async {
-          final same = await Isolate.run(
-            () => _sameFile(source.path, destination.path),
-          );
-          if (same && !p.equals(source.path, destination.path)) {
-            // A cleanup failure must not turn a successfully reused image into a
-            // save failure and trigger another download.
-            try {
-              await source.delete();
-            } on FileSystemException {
-              /* Temp cleanup is best effort. */
-            }
+    return _withUniqueDestination(
+      destinationDirectory,
+      job.filename,
+      (destination) async {
+        final moved = await moveFileWithFallback(
+          source: source,
+          destination: destination,
+        );
+        return SaveResult(path: moved.path, bytesWritten: file.bytesWritten);
+      },
+      matches: (destination) async {
+        final same = await Isolate.run(
+          () => _sameFile(source.path, destination.path),
+        );
+        if (same && !p.equals(source.path, destination.path)) {
+          // A cleanup failure must not turn a successfully reused image into a
+          // save failure and trigger another download.
+          try {
+            await source.delete();
+          } on FileSystemException {
+            /* Temp cleanup is best effort. */
           }
-          return same;
-        },
-        bytesWritten: file.bytesWritten,
-      );
-    }
-
-    final destination = File(
-      p.join(destinationDirectory.path, safeDownloadFilename(job.filename)),
+        }
+        return same;
+      },
+      bytesWritten: file.bytesWritten,
     );
-    final moved = await moveFileWithFallback(
-      source: source,
-      destination: destination,
-    );
-    return SaveResult(path: moved.path, bytesWritten: file.bytesWritten);
   }
 
   @override
@@ -72,33 +64,25 @@ final class DesktopMediaSaver implements MediaSaver {
     required Uint8List bytes,
   }) async {
     final destinationDirectory = Directory(await _resolveDirectory(job));
-    if (job.batchId != null) {
-      await ensureWritableDirectory(destinationDirectory);
-      return _withUniqueDestination(
-        destinationDirectory,
-        job.filename,
-        (destination) async {
-          final saved = await writeBytesAtomically(
-            bytes: bytes,
-            directory: destinationDirectory,
-            filename: p.basename(destination.path),
-          );
-          return SaveResult(path: saved.path, bytesWritten: saved.bytesWritten);
-        },
-        matches: (destination) => Isolate.run(() async {
-          if (await destination.length() != bytes.length) return false;
-          return await sha256.bind(destination.openRead()).first ==
-              sha256.convert(bytes);
-        }),
-        bytesWritten: bytes.length,
-      );
-    }
-    final saved = await writeBytesAtomically(
-      bytes: bytes,
-      directory: destinationDirectory,
-      filename: job.filename,
+    await ensureWritableDirectory(destinationDirectory);
+    return _withUniqueDestination(
+      destinationDirectory,
+      job.filename,
+      (destination) async {
+        final saved = await writeBytesAtomically(
+          bytes: bytes,
+          directory: destinationDirectory,
+          filename: p.basename(destination.path),
+        );
+        return SaveResult(path: saved.path, bytesWritten: saved.bytesWritten);
+      },
+      matches: (destination) => Isolate.run(() async {
+        if (await destination.length() != bytes.length) return false;
+        return await sha256.bind(destination.openRead()).first ==
+            sha256.convert(bytes);
+      }),
+      bytesWritten: bytes.length,
     );
-    return SaveResult(path: saved.path, bytesWritten: saved.bytesWritten);
   }
 
   Future<String> _resolveDirectory(DownloadJob job) async {

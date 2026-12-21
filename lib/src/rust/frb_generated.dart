@@ -3098,8 +3098,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PreparedDownload dco_decode_prepared_download(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = dcoDecodeList(raw);
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return PreparedDownload(
       sourceId: dco_decode_String(arr[0]),
       postId: dco_decode_String(arr[1]),
@@ -3110,6 +3110,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       allowedMediaKinds: dco_decode_list_media_kind(arr[6]),
       checksum: dco_decode_opt_box_autoadd_checksum(arr[7]),
       filename: dco_decode_String(arr[8]),
+      originalFilename: dco_decode_opt_String(arr[9]),
     );
   }
 
@@ -4583,6 +4584,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_allowedMediaKinds = sse_decode_list_media_kind(deserializer);
     var var_checksum = sse_decode_opt_box_autoadd_checksum(deserializer);
     var var_filename = sse_decode_String(deserializer);
+    var var_originalFilename = sse_decode_opt_String(deserializer);
     return PreparedDownload(
       sourceId: var_sourceId,
       postId: var_postId,
@@ -4593,6 +4595,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       allowedMediaKinds: var_allowedMediaKinds,
       checksum: var_checksum,
       filename: var_filename,
+      originalFilename: var_originalFilename,
     );
   }
 
@@ -5994,6 +5997,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_media_kind(self.allowedMediaKinds, serializer);
     sse_encode_opt_box_autoadd_checksum(self.checksum, serializer);
     sse_encode_String(self.filename, serializer);
+    sse_encode_opt_String(self.originalFilename, serializer);
   }
 
   @protected

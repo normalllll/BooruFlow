@@ -643,6 +643,22 @@ class _DownloadSettingsState extends ConsumerState<_DownloadSettings> {
               ],
               onChanged: update.setUgoiraExport,
             ),
+            FrostSettingsSelectTile<DownloadFilename>(
+              title: t.settings.fileNames,
+              subtitle: t.settings.fileNameHelp,
+              value: settings.downloadFilename,
+              items: [
+                FrostPickerOption(
+                  value: DownloadFilename.postId,
+                  label: t.settings.fileNamePostId,
+                ),
+                FrostPickerOption(
+                  value: DownloadFilename.original,
+                  label: t.settings.fileNameOriginal,
+                ),
+              ],
+              onChanged: update.setDownloadFilename,
+            ),
             stepper(
               t.settings.maxConcurrentDownloads,
               settings.maxConcurrentDownloads,

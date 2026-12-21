@@ -26,6 +26,7 @@ class SettingsRepository {
     thumbnailSize: SettingsService.thumbnailSize,
     downloadPath: SettingsService.downloadPath,
     ugoiraExport: SettingsService.ugoiraExport,
+    downloadFilename: SettingsService.downloadFilename,
     maxConcurrentDownloads: SettingsService.maxConcurrentDownloads,
     maxSegmentsPerTask: SettingsService.maxSegmentsPerTask,
     defaultSourceId: SettingsService.defaultSourceId,
@@ -56,6 +57,8 @@ class SettingsRepository {
       SettingsService.maxConcurrentDownloads = value;
   void setUgoiraExport(UgoiraExport value) =>
       SettingsService.ugoiraExport = value;
+  void setDownloadFilename(DownloadFilename value) =>
+      SettingsService.downloadFilename = value;
   void setSegments(int value) => SettingsService.maxSegmentsPerTask = value;
   void setDefaultSource(String value) =>
       SettingsService.defaultSourceId = value;
@@ -76,6 +79,7 @@ class AppSettings {
     required this.thumbnailSize,
     required this.downloadPath,
     this.ugoiraExport = UgoiraExport.losslessWebp,
+    this.downloadFilename = DownloadFilename.postId,
     required this.maxConcurrentDownloads,
     required this.maxSegmentsPerTask,
     required this.defaultSourceId,
@@ -89,6 +93,7 @@ class AppSettings {
   final int? language, themeMode;
   final ThumbnailSize thumbnailSize;
   final UgoiraExport ugoiraExport;
+  final DownloadFilename downloadFilename;
   final String? downloadPath;
   final int maxConcurrentDownloads, maxSegmentsPerTask;
   final String defaultSourceId;
@@ -106,6 +111,7 @@ class AppSettings {
     thumbnailSize: thumbnailSize,
     downloadPath: downloadPath,
     ugoiraExport: ugoiraExport,
+    downloadFilename: downloadFilename,
     maxConcurrentDownloads: maxConcurrentDownloads,
     maxSegmentsPerTask: maxSegmentsPerTask,
     defaultSourceId: defaultSourceId,
@@ -202,6 +208,8 @@ class Settings extends _$Settings {
   void setConcurrency(int value) => _repository.setConcurrency(value);
   void setUgoiraExport(UgoiraExport value) =>
       _repository.setUgoiraExport(value);
+  void setDownloadFilename(DownloadFilename value) =>
+      _repository.setDownloadFilename(value);
   void setSegments(int value) => _repository.setSegments(value);
   void setDefaultSource(String value) => _repository.setDefaultSource(value);
   void setRatings(List<ContentRating> value) => _repository.setRatings(value);

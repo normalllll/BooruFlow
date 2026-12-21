@@ -135,7 +135,7 @@ pub fn validate_filename_component(source_id: &str, value: &str) -> BooruResult<
     }
 }
 
-fn is_windows_device_name(value: &str) -> bool {
+pub(crate) fn is_windows_device_name(value: &str) -> bool {
     let stem = value
         .split('.')
         .next()

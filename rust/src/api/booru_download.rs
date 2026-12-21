@@ -49,7 +49,12 @@ pub struct PreparedDownload {
     pub expected_bytes_decimal: Option<String>,
     pub allowed_media_kinds: Vec<MediaKind>,
     pub checksum: Option<Checksum>,
+    /// The post ID with the variant suffix and the media extension.
     pub filename: String,
+    /// The decoded last segment of the media URL, which some sources fill with
+    /// the post's tags, made safe for any file system and given the extension
+    /// of [filename]. None when the URL names no usable file.
+    pub original_filename: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

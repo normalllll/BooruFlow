@@ -209,6 +209,10 @@ settings:
   thumbnailLarge: "大"
   maxConcurrentDownloads: "同时下载"
   maxSegmentsPerTask: "每个任务的分段数"
+  fileNames: "文件名"
+  fileNamePostId: "作品 ID"
+  fileNameOriginal: "原始文件名"
+  fileNameHelp: "部分站点的原始文件名包含标签。"
   platformDefault: 平台默认
   system: "跟随系统"
   light: "浅色"

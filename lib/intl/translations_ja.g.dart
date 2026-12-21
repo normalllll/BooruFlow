@@ -606,6 +606,14 @@ class _Translations$settings$ja extends Translations$settings$en {
   @override
   String get maxSegmentsPerTask => 'タスクごとの分割数';
   @override
+  String get fileNames => 'ファイル名';
+  @override
+  String get fileNamePostId => '作品 ID';
+  @override
+  String get fileNameOriginal => '元のファイル名';
+  @override
+  String get fileNameHelp => 'サイトによっては元のファイル名にタグが入ります。';
+  @override
   String get platformDefault => 'システムの既定値';
   @override
   String get system => 'システム';
@@ -2207,6 +2215,10 @@ extension on TranslationsJa {
           'settings.thumbnailLarge' => '大',
           'settings.maxConcurrentDownloads' => '同時ダウンロード',
           'settings.maxSegmentsPerTask' => 'タスクごとの分割数',
+          'settings.fileNames' => 'ファイル名',
+          'settings.fileNamePostId' => '作品 ID',
+          'settings.fileNameOriginal' => '元のファイル名',
+          'settings.fileNameHelp' => 'サイトによっては元のファイル名にタグが入ります。',
           'settings.platformDefault' => 'システムの既定値',
           'settings.system' => 'システム',
           'settings.light' => 'ライト',
@@ -2624,13 +2636,13 @@ extension on TranslationsJa {
           'frost.refreshFailed' => '更新できませんでした',
           'frost.previous' => '前へ',
           'frost.next' => '次へ',
+          _ => null,
+        } ??
+        switch (path) {
           'frost.back' => '戻る',
           'frost.more' => 'その他',
           'frost.expandNavigation' => 'サイドバーを開く',
           'frost.collapseNavigation' => 'サイドバーを閉じる',
-          _ => null,
-        } ??
-        switch (path) {
           'frost.clearText' => '入力を消去',
           'frost.search' => '検索',
           'frost.noResults' => ({

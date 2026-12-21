@@ -20,6 +20,10 @@ enum ThumbnailSize {
   final double preferredTileWidth;
 }
 
+/// What a downloaded file is named after. The original name is the file name
+/// the source serves; some sources put the post's tags in it.
+enum DownloadFilename { postId, original }
+
 abstract interface class SettingsServiceStore {
   Map<String, dynamic> load();
 
@@ -75,6 +79,7 @@ class SettingsService {
   static const _thumbnailSizeKey = 'thumbnailSize';
   static const _windowPlacementKey = 'windowPlacement';
   static const _ugoiraExportKey = 'ugoiraExport';
+  static const _downloadFilenameKey = 'downloadFilename';
   static const _downloadPathKey = 'downloadPath';
   static const _maxConcurrentDownloadsKey = 'maxConcurrentDownloads';
   static const _maxSegmentsPerTaskKey = 'maxSegmentsPerTask';
@@ -98,6 +103,7 @@ class SettingsService {
     _windowPlacementKey,
     _downloadPathKey,
     _ugoiraExportKey,
+    _downloadFilenameKey,
     _maxConcurrentDownloadsKey,
     _maxSegmentsPerTaskKey,
     _defaultSourceIdKey,
@@ -236,6 +242,14 @@ class SettingsService {
       UgoiraExport.losslessWebp;
   static set ugoiraExport(UgoiraExport value) =>
       _write(_ugoiraExportKey, value.name);
+
+  static DownloadFilename get downloadFilename =>
+      DownloadFilename.values
+          .where((value) => value.name == _map[_downloadFilenameKey])
+          .firstOrNull ??
+      DownloadFilename.postId;
+  static set downloadFilename(DownloadFilename value) =>
+      _write(_downloadFilenameKey, value.name);
 
   static String? get downloadPath => switch (_map[_downloadPathKey]) {
     final String value => normalizeLocalPath(value),
@@ -377,6 +391,8 @@ class SettingsService {
       _downloadEntryPositionKey => value is Map,
       _thumbnailSizeKey =>
         value is String && ThumbnailSize.values.any((e) => e.name == value),
+      _downloadFilenameKey =>
+        value is String && DownloadFilename.values.any((e) => e.name == value),
       _sidebarExpandedKey || _predictiveBackKey => value is bool,
       _languageKey ||
       _themeModeKey ||

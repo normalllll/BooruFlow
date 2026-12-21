@@ -3917,6 +3917,7 @@ impl SseDecode for crate::api::booru_download::PreparedDownload {
         let mut var_checksum =
             <Option<crate::api::booru_models::Checksum>>::sse_decode(deserializer);
         let mut var_filename = <String>::sse_decode(deserializer);
+        let mut var_originalFilename = <Option<String>>::sse_decode(deserializer);
         return crate::api::booru_download::PreparedDownload {
             source_id: var_sourceId,
             post_id: var_postId,
@@ -3927,6 +3928,7 @@ impl SseDecode for crate::api::booru_download::PreparedDownload {
             allowed_media_kinds: var_allowedMediaKinds,
             checksum: var_checksum,
             filename: var_filename,
+            original_filename: var_originalFilename,
         };
     }
 }
@@ -5615,6 +5617,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::booru_download::PreparedDownl
             self.allowed_media_kinds.into_into_dart().into_dart(),
             self.checksum.into_into_dart().into_dart(),
             self.filename.into_into_dart().into_dart(),
+            self.original_filename.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -7125,6 +7128,7 @@ impl SseEncode for crate::api::booru_download::PreparedDownload {
         );
         <Option<crate::api::booru_models::Checksum>>::sse_encode(self.checksum, serializer);
         <String>::sse_encode(self.filename, serializer);
+        <Option<String>>::sse_encode(self.original_filename, serializer);
     }
 }
 

@@ -612,6 +612,7 @@ impl BooruEngine {
             allowed_media_kinds: vec![crate::api::booru_models::MediaKind::Image],
             checksum: None,
             filename: "media.bin".to_owned(),
+            original_filename: None,
         };
         let Some(response) = until_cancelled(
             cancel,

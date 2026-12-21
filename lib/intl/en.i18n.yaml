@@ -215,6 +215,10 @@ settings:
   thumbnailLarge: "Large"
   maxConcurrentDownloads: "Concurrent downloads"
   maxSegmentsPerTask: "Segments per task"
+  fileNames: "File names"
+  fileNamePostId: "Post ID"
+  fileNameOriginal: "Original name"
+  fileNameHelp: "Some sites put tags in original names."
   platformDefault: Platform default
   system: "System"
   light: "Light"

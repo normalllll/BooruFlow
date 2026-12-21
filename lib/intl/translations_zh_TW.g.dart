@@ -605,6 +605,14 @@ class Translations$settings$zh_TW extends Translations$settings$en {
   @override
   String get maxSegmentsPerTask => '每個任務的分段數';
   @override
+  String get fileNames => '檔案名稱';
+  @override
+  String get fileNamePostId => '作品 ID';
+  @override
+  String get fileNameOriginal => '原始檔名';
+  @override
+  String get fileNameHelp => '部分網站的原始檔名包含標籤。';
+  @override
   String get platformDefault => '系統預設';
   @override
   String get system => '跟隨系統';
@@ -2189,6 +2197,10 @@ extension on TranslationsZhTw {
           'settings.thumbnailLarge' => '大',
           'settings.maxConcurrentDownloads' => '同時下載',
           'settings.maxSegmentsPerTask' => '每個任務的分段數',
+          'settings.fileNames' => '檔案名稱',
+          'settings.fileNamePostId' => '作品 ID',
+          'settings.fileNameOriginal' => '原始檔名',
+          'settings.fileNameHelp' => '部分網站的原始檔名包含標籤。',
           'settings.platformDefault' => '系統預設',
           'settings.system' => '跟隨系統',
           'settings.light' => '淺色',
@@ -2592,13 +2604,13 @@ extension on TranslationsZhTw {
           'frost.refreshFailed' => '重新整理失敗',
           'frost.previous' => '上一個',
           'frost.next' => '下一個',
+          _ => null,
+        } ??
+        switch (path) {
           'frost.back' => '返回',
           'frost.more' => '更多',
           'frost.expandNavigation' => '展開側欄',
           'frost.collapseNavigation' => '收合側欄',
-          _ => null,
-        } ??
-        switch (path) {
           'frost.clearText' => '清除文字',
           'frost.search' => '搜尋',
           'frost.noResults' => ({required Object query}) => '找不到「${query}」的結果',

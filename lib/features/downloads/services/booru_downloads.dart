@@ -171,6 +171,13 @@ class BooruDownloads {
     };
     final ugoira = path.extension(prepared.filename).toLowerCase() == '.zip';
     final export = ugoira ? SettingsService.ugoiraExport : null;
+    // The job keeps the name chosen now; a later setting does not rename it.
+    final filename =
+        switch (SettingsService.downloadFilename) {
+          DownloadFilename.original => prepared.originalFilename,
+          DownloadFilename.postId => null,
+        } ??
+        prepared.filename;
     final job = DownloadJob.create(
       batchId: batchId,
       resourceId: post.resourceId,
@@ -179,8 +186,8 @@ class BooruDownloads {
       variantIndex: MediaVariantKind.original.index,
       url: uri,
       filename: export == UgoiraExport.losslessWebp
-          ? path.setExtension(prepared.filename, '.webp')
-          : prepared.filename,
+          ? path.setExtension(filename, '.webp')
+          : filename,
       ugoiraExport: export,
       // Rust resolves current cookies and browser identity when the job runs.
       // Download history must not become a second credential store.

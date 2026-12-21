@@ -759,6 +759,18 @@ class Translations$settings$en {
   /// en: 'Segments per task'
   String get maxSegmentsPerTask => 'Segments per task';
 
+  /// en: 'File names'
+  String get fileNames => 'File names';
+
+  /// en: 'Post ID'
+  String get fileNamePostId => 'Post ID';
+
+  /// en: 'Original name'
+  String get fileNameOriginal => 'Original name';
+
+  /// en: 'Some sites put tags in original names.'
+  String get fileNameHelp => 'Some sites put tags in original names.';
+
   /// en: 'Platform default'
   String get platformDefault => 'Platform default';
 
@@ -2862,6 +2874,10 @@ extension on Translations {
           'settings.thumbnailLarge' => 'Large',
           'settings.maxConcurrentDownloads' => 'Concurrent downloads',
           'settings.maxSegmentsPerTask' => 'Segments per task',
+          'settings.fileNames' => 'File names',
+          'settings.fileNamePostId' => 'Post ID',
+          'settings.fileNameOriginal' => 'Original name',
+          'settings.fileNameHelp' => 'Some sites put tags in original names.',
           'settings.platformDefault' => 'Platform default',
           'settings.system' => 'System',
           'settings.light' => 'Light',
@@ -3294,13 +3310,13 @@ extension on Translations {
           'frost.refreshFailed' => 'Refresh failed',
           'frost.previous' => 'Previous',
           'frost.next' => 'Next',
+          _ => null,
+        } ??
+        switch (path) {
           'frost.back' => 'Back',
           'frost.more' => 'More',
           'frost.expandNavigation' => 'Expand sidebar',
           'frost.collapseNavigation' => 'Collapse sidebar',
-          _ => null,
-        } ??
-        switch (path) {
           'frost.clearText' => 'Clear text',
           'frost.search' => 'Search',
           'frost.noResults' => ({

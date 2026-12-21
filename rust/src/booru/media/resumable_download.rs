@@ -556,6 +556,7 @@ mod socket_tests {
                 None
             },
             filename: "image.png".into(),
+            original_filename: None,
         };
         let directory = tempfile::tempdir().unwrap();
         let destination = directory.path().join("image.png");
