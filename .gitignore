@@ -47,6 +47,7 @@ app.*.map.json
 
 pubspec.lock
 pubspec_overrides.yaml
+/.cargo/config.toml
 
 rust/Cargo.lock
 

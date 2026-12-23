@@ -1,0 +1,35 @@
+{
+  "repository": "https://github.com/normalllll/BooruFlow",
+  "tag": "v{version}+{build}",
+  "applicationId": "io.github.normalllll.booruflow",
+  "android": {
+    "channel": "android",
+    "certificate": "388fdf2a4611c083515df5d4cc8e36cab6ebe34ab2a432cd7c41f6a9c22d139f"
+  },
+  "velopack": {
+    "packageId": "booruflow",
+    "channel": "win-x64",
+    "title": "BooruFlow",
+    "authors": "normalllll",
+    "executable": "booruflow.exe",
+    "icon": "windows/runner/resources/app_icon.ico",
+    "runtime": "win-x64"
+  },
+  "assets": [
+    { "name": "app-{arch}-release.apk", "platform": "android", "arch": ["arm64-v8a"], "use": "apk" },
+    { "name": "app-{arch}-release.apk", "platform": "android", "arch": ["armeabi-v7a"], "use": "apk" },
+    { "name": "app-{arch}-release.apk", "platform": "android", "arch": ["x86_64"], "use": "apk" },
+    { "name": "app-universal-release.apk", "platform": "android", "arch": ["arm64-v8a", "armeabi-v7a", "x86_64"], "use": "apk" },
+    { "name": "windows-x64.zip", "platform": "windows", "arch": ["x64", "arm64"], "use": "portable" },
+    { "name": "windows-x64-setup.exe", "platform": "windows", "arch": ["x64", "arm64"], "use": "installer" },
+    { "name": "windows-x64-update.nupkg", "platform": "windows", "arch": ["x64", "arm64"], "use": "update" },
+    { "name": "linux-x64.tar.gz", "platform": "linux", "arch": ["x64"], "use": "manual" },
+    { "name": "linux_amd64.deb", "platform": "linux", "arch": ["x64"], "use": "manual" },
+    { "name": "linux_amd64.rpm", "platform": "linux", "arch": ["x64"], "use": "manual" },
+    { "name": "linux-arm64.tar.gz", "platform": "linux", "arch": ["arm64"], "use": "manual" },
+    { "name": "linux_arm64.deb", "platform": "linux", "arch": ["arm64"], "use": "manual" },
+    { "name": "linux_arm64.rpm", "platform": "linux", "arch": ["arm64"], "use": "manual" },
+    { "name": "macos-arm64-nosigned.zip", "platform": "macos", "arch": ["arm64"], "use": "manual" },
+    { "name": "macos-x86_64-nosigned.zip", "platform": "macos", "arch": ["x64"], "use": "manual" }
+  ]
+}
