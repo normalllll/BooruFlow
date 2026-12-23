@@ -46,6 +46,12 @@ diverging fork, and suggest this to the user before starting such work.
 
 - Do not add AI attribution to commit messages or pull request descriptions.
 
+## Releases
+
+- Before you change the version, the release workflow or `release_rules.json`, or
+  prepare or publish a release, read `tool/release/README.md` and follow its
+  release steps. Never push a version tag unless the owner asks for the release.
+
 ## Project documentation
 
 - [DEVELOPMENT.md](DEVELOPMENT.md) covers the toolchain, dependencies and

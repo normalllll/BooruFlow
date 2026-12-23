@@ -29,8 +29,8 @@ Download packages from [GitHub Releases](https://github.com/normalllll/BooruFlow
 
 | Platform | Package | Installation |
 |---|---|---|
-| Android | [app-arm64-v8a-release.apk](https://github.com/normalllll/BooruFlow/releases/latest/download/app-arm64-v8a-release.apk) | Android 8.0+. Suitable for most current phones. Choose [app-universal-release.apk](https://github.com/normalllll/BooruFlow/releases/latest/download/app-universal-release.apk) if unsure about your architecture |
-| Windows | [windows-x64.zip](https://github.com/normalllll/BooruFlow/releases/latest/download/windows-x64.zip) | Extract the archive and run the app |
+| Android | [app-arm64-v8a-release.apk](https://github.com/normalllll/BooruFlow/releases/latest/download/app-arm64-v8a-release.apk) | Android 8.0+. Suitable for most current phones. Choose [app-universal-release.apk](https://github.com/normalllll/BooruFlow/releases/latest/download/app-universal-release.apk) if unsure about your architecture. See [Android updates](#android-updates) |
+| Windows | [Installer](https://github.com/normalllll/BooruFlow/releases/latest/download/windows-x64-setup.exe) or [portable ZIP](https://github.com/normalllll/BooruFlow/releases/latest/download/windows-x64.zip) | Both support in-app updates. See [Windows packages](#windows-packages) |
 | Linux | [linux_amd64.deb](https://github.com/normalllll/BooruFlow/releases/latest/download/linux_amd64.deb), [linux_amd64.rpm](https://github.com/normalllll/BooruFlow/releases/latest/download/linux_amd64.rpm), or [linux-x64.tar.gz](https://github.com/normalllll/BooruFlow/releases/latest/download/linux-x64.tar.gz) | Choose the package for your distribution. Builds target Ubuntu 24.04; older systems may lack required libraries |
 | macOS | [ARM64](https://github.com/normalllll/BooruFlow/releases/latest/download/macos-arm64-nosigned.zip), [x86_64](https://github.com/normalllll/BooruFlow/releases/latest/download/macos-x86_64-nosigned.zip) | Minimum build target: macOS 12. Separate builds for Apple Silicon and Intel. The apps are not notarized |
 | iOS | [ios-nosigned.ipa](https://github.com/normalllll/BooruFlow/releases/latest/download/ios-nosigned.ipa) | iOS 15+. Requires signing before installation |
@@ -40,6 +40,23 @@ Android ARM32 and x86_64 packages are also available. Check the release assets f
 Linux DEB/RPM packages declare their runtime dependencies. The portable archive requires GTK 3, libstdc++, libmpv, and libepoxy to be installed separately. The macOS build target above is a technical minimum; use systems within Flutter's and the OS vendor's maintained support range.
 
 On iOS, supported images and videos are saved to Photos; archives and formats that Photos cannot reliably preserve are saved to Files. Individual photo saves request add-only access, while batch downloads that create and reuse albums require full Photos access.
+
+### Android updates
+
+An APK from this repository's releases looks for a new version when it starts. **Settings → About** downloads it when you choose to and hands it to Android, which asks before it installs. The first time, Android also asks you to allow BooruFlow to install apps. Copies from a store are updated there.
+
+Version 0.15.0 and earlier cannot update themselves: install a newer official APK over the existing app once. After that, if a download is interrupted, tap **Download** again to resume it while the cached file is still available.
+
+### Windows packages
+
+- **Installer:** installs for the current user without administrator rights and adds Start menu and desktop shortcuts named BooruFlow, replacing shortcuts of that name.
+- **Portable:** extract all of `windows-x64.zip` to a new writable folder and run the top-level `BooruFlow.exe`. When you download a newer ZIP by hand, extract it to a fresh folder too, never over an existing copy. Keep `.portable`, `Update.exe` and the `current` folder. Updates replace all of `current`; keep personal files outside it.
+
+The installer and the portable version look for a new version when they start. **Settings → About** downloads it and restarts into it, each only when you choose to.
+
+Both editions share the Windows user's accounts, settings and download records. Data does not travel with the portable folder. To move from the ZIP of version 0.15.0 or earlier, close BooruFlow and run Setup, or extract the new ZIP into a fresh folder; before deleting the old folder, move out any downloads you saved in it. Uninstalling keeps your data in `%APPDATA%\io.github.normalllll\BooruFlow`.
+
+The packages are not code-signed, so Windows SmartScreen may ask before the first start. Download them only from this repository's releases.
 
 ## Contributing
 

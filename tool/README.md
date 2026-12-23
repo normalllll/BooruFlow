@@ -61,6 +61,12 @@ wrong, the maintainer decides whether to push past it.
 Both keep storage in a fresh temporary directory and never read or write the
 real profile. Release builds do not include the sample data.
 
+The `update` command of the automation entrypoint opens About on one of the
+updates in `lib/dev/sample_updates.dart`, for example `available` or
+`untrusted`; `theme` switches between `light`, `dark` and `system`, and
+`textScale` sets the text size, such as `2`. The sample updater neither uses the
+network nor installs anything.
+
 For screenshots of real sources, start the automation entrypoint with
 `--real-data` (desktop launch arguments) or
 `--dart-define=BOORUFLOW_REAL_DATA=true` (`flutter run` on iOS and Android). It
@@ -69,6 +75,11 @@ still uses the temporary profile.
 To check what survives a restart, launch the automation entrypoint again with
 `--keep-profile` (desktop launch arguments): it starts on the temporary profile
 the previous run left instead of emptying it.
+
+## Release packages and in-app updates
+
+[`tool/release/README.md`](release/README.md) describes the release assets,
+the update channel and how to pack locally.
 
 ## UI icon and branding resources
 
@@ -127,7 +138,13 @@ built without GPL parts; with mbedTLS the Android build is LGPL v3, the others
 LGPL v2.1 or later.
 
 A build is published as a `libmpv-<mpv version>-<build>` GitHub release of
-this repository. The app's builds download from it and check the SHA-256 in:
+this repository. Create it with `gh release create --latest=false`. While
+GitHub marks a libmpv release as the latest, the app's update check fails with
+an error, and the `/releases/latest/download/` links in the READMEs lead
+nowhere. Marking the newest app release as the latest again
+(`gh release edit <tag> --latest`) fixes both.
+
+The app's builds download from the release and check the SHA-256 in:
 
 - `windows/CMakeLists.txt` (`libmpv-windows-x86_64.zip`)
 - `android/app/build.gradle.kts` (`libmpv-android.zip`)
