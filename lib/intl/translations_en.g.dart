@@ -2640,6 +2640,10 @@ class Translations$settings$downloadDirectoryDialog$messages$en {
 
   /// en: 'Directory path is not writable.'
   String get pathNotWritable => 'Directory path is not writable.';
+
+  /// en: 'Downloads would end up in the program folder, where an update or uninstalling removes them. Choose another directory.'
+  String get pathInProgramFolder =>
+      'Downloads would end up in the program folder, where an update or uninstalling removes them. Choose another directory.';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -3077,6 +3081,7 @@ extension on Translations {
             'Directory path must be absolute.',
           'settings.downloadDirectoryDialog.messages.pathNotWritable' =>
             'Directory path is not writable.',
+          'settings.downloadDirectoryDialog.messages.pathInProgramFolder' => 'Downloads would end up in the program folder, where an update or uninstalling removes them. Choose another directory.',
           'settings.bypassSniDialog.title' => 'Bypass SNI',
           'settings.maxSegmentsPerTaskDialog.title' =>
             'Max segments per download task',
@@ -3360,10 +3365,10 @@ extension on Translations {
           'frost.pullToRefresh' => 'Pull to refresh',
           'frost.releaseToRefresh' => 'Release to refresh',
           'frost.refreshing' => 'Refreshing',
-          'frost.refreshComplete' => 'Refresh complete',
           _ => null,
         } ??
         switch (path) {
+          'frost.refreshComplete' => 'Refresh complete',
           'frost.refreshFailed' => 'Refresh failed',
           'frost.previous' => 'Previous',
           'frost.next' => 'Next',

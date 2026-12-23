@@ -540,6 +540,19 @@ class _DownloadSettingsState extends ConsumerState<_DownloadSettings> {
       );
       return;
     }
+    // Downloads get a folder of their own in the selected one, which can be
+    // the program folder when that lies beside it.
+    final target = await resolveDesktopDownloadDirectory(
+      explicitDirectory: selected,
+    );
+    final inProgramFolder = await isInProgramFolder(target);
+    if (!mounted) return;
+    if (inProgramFolder) {
+      AppToast.error(
+        t.settings.downloadDirectoryDialog.messages.pathInProgramFolder,
+      );
+      return;
+    }
     try {
       await ensureWritableDirectory(Directory(selected));
       await MacosFolderAccess.remember(selected);

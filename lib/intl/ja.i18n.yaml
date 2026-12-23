@@ -344,6 +344,7 @@ settings:
       setToPlatformDefault: "ダウンロード先をシステムの既定値に戻しました。"
       pathNotAbsolute: パスは絶対パスである必要があります。
       pathNotWritable: パスに書き込みできません。
+      pathInProgramFolder: ダウンロードしたファイルがアプリのフォルダー内に保存され、アップデートやアンインストールで削除されます。別のフォルダーを選択してください。
 
   bypassSniDialog:
     title: SNI をバイパス

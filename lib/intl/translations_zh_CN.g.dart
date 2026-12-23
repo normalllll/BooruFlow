@@ -1995,6 +1995,8 @@ class Translations$settings$downloadDirectoryDialog$messages$zh_CN
   String get pathNotAbsolute => '路径必须是绝对路径。';
   @override
   String get pathNotWritable => '路径不可写入。';
+  @override
+  String get pathInProgramFolder => '下载的文件会保存到程序文件夹中，更新或卸载时会被删除。请选择其他目录。';
 }
 
 /// The flat map containing all translations for locale <zh-CN>.
@@ -2387,6 +2389,8 @@ extension on TranslationsZhCn {
             '路径必须是绝对路径。',
           'settings.downloadDirectoryDialog.messages.pathNotWritable' =>
             '路径不可写入。',
+          'settings.downloadDirectoryDialog.messages.pathInProgramFolder' =>
+            '下载的文件会保存到程序文件夹中，更新或卸载时会被删除。请选择其他目录。',
           'settings.bypassSniDialog.title' => '绕过 SNI',
           'settings.maxSegmentsPerTaskDialog.title' => '每个下载任务的最大分段数',
           'discovery.mode' => '模式',
@@ -2642,10 +2646,10 @@ extension on TranslationsZhCn {
           'frost.pullToRefresh' => '下拉刷新',
           'frost.releaseToRefresh' => '松开刷新',
           'frost.refreshing' => '正在刷新',
-          'frost.refreshComplete' => '刷新完成',
           _ => null,
         } ??
         switch (path) {
+          'frost.refreshComplete' => '刷新完成',
           'frost.refreshFailed' => '刷新失败',
           'frost.previous' => '上一个',
           'frost.next' => '下一个',

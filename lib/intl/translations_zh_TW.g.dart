@@ -1994,6 +1994,8 @@ class Translations$settings$downloadDirectoryDialog$messages$zh_TW
   String get pathNotAbsolute => '路徑必須是絕對路徑。';
   @override
   String get pathNotWritable => '路徑不可寫入。';
+  @override
+  String get pathInProgramFolder => '下載的檔案會儲存到應用程式資料夾中，更新或解除安裝時會被刪除。請選擇其他位置。';
 }
 
 /// The flat map containing all translations for locale <zh-TW>.
@@ -2385,6 +2387,8 @@ extension on TranslationsZhTw {
             '路徑必須是絕對路徑。',
           'settings.downloadDirectoryDialog.messages.pathNotWritable' =>
             '路徑不可寫入。',
+          'settings.downloadDirectoryDialog.messages.pathInProgramFolder' =>
+            '下載的檔案會儲存到應用程式資料夾中，更新或解除安裝時會被刪除。請選擇其他位置。',
           'settings.bypassSniDialog.title' => '略過 SNI',
           'settings.maxSegmentsPerTaskDialog.title' => '每個下載任務的最大分段數',
           'discovery.mode' => '模式',
@@ -2641,10 +2645,10 @@ extension on TranslationsZhTw {
           'frost.pullToRefresh' => '下拉重新整理',
           'frost.releaseToRefresh' => '放開以重新整理',
           'frost.refreshing' => '重新整理中',
-          'frost.refreshComplete' => '重新整理完成',
           _ => null,
         } ??
         switch (path) {
+          'frost.refreshComplete' => '重新整理完成',
           'frost.refreshFailed' => '重新整理失敗',
           'frost.previous' => '上一個',
           'frost.next' => '下一個',

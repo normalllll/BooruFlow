@@ -350,6 +350,7 @@ settings:
       setToPlatformDefault: Directory set to platform default.
       pathNotAbsolute: Directory path must be absolute.
       pathNotWritable: Directory path is not writable.
+      pathInProgramFolder: "Downloads would end up in the program folder, where an update or uninstalling removes them. Choose another directory."
 
   bypassSniDialog:
     title: Bypass SNI

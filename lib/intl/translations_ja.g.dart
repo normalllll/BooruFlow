@@ -2006,6 +2006,9 @@ class _Translations$settings$downloadDirectoryDialog$messages$ja
   String get pathNotAbsolute => 'パスは絶対パスである必要があります。';
   @override
   String get pathNotWritable => 'パスに書き込みできません。';
+  @override
+  String get pathInProgramFolder =>
+      'ダウンロードしたファイルがアプリのフォルダー内に保存され、アップデートやアンインストールで削除されます。別のフォルダーを選択してください。';
 }
 
 /// The flat map containing all translations for locale <ja>.
@@ -2404,6 +2407,7 @@ extension on TranslationsJa {
             'パスは絶対パスである必要があります。',
           'settings.downloadDirectoryDialog.messages.pathNotWritable' =>
             'パスに書き込みできません。',
+          'settings.downloadDirectoryDialog.messages.pathInProgramFolder' => 'ダウンロードしたファイルがアプリのフォルダー内に保存され、アップデートやアンインストールで削除されます。別のフォルダーを選択してください。',
           'settings.bypassSniDialog.title' => 'SNI をバイパス',
           'settings.maxSegmentsPerTaskDialog.title' => 'タスクごとの最大分割数',
           'discovery.mode' => '表示',
@@ -2676,10 +2680,10 @@ extension on TranslationsJa {
           'frost.pullToRefresh' => '引っ張って更新',
           'frost.releaseToRefresh' => '離して更新',
           'frost.refreshing' => '更新中',
-          'frost.refreshComplete' => '更新しました',
           _ => null,
         } ??
         switch (path) {
+          'frost.refreshComplete' => '更新しました',
           'frost.refreshFailed' => '更新できませんでした',
           'frost.previous' => '前へ',
           'frost.next' => '次へ',

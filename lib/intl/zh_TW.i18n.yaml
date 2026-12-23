@@ -344,6 +344,7 @@ settings:
       setToPlatformDefault: 下載資料夾已設為系統預設。
       pathNotAbsolute: 路徑必須是絕對路徑。
       pathNotWritable: 路徑不可寫入。
+      pathInProgramFolder: 下載的檔案會儲存到應用程式資料夾中，更新或解除安裝時會被刪除。請選擇其他位置。
 
   bypassSniDialog:
     title: 略過 SNI

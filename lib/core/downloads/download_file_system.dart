@@ -87,7 +87,77 @@ Future<String> resolveDesktopDownloadDirectory({
     return p.join(home, 'Downloads', appDownloadDirectoryName);
   }
 
-  return p.join(Directory.current.path, appDownloadDirectoryName);
+  // Not the working directory: it is usually the program folder, which an
+  // update replaces.
+  return p.join(
+    (await getApplicationSupportDirectory()).path,
+    appDownloadDirectoryName,
+  );
+}
+
+/// Whether [directory] is in the folder of the running program, also when
+/// either is reached through a link or another drive letter. On Windows an
+/// update replaces that folder with everything in it; elsewhere the program is
+/// updated by hand and its folder is like any other.
+Future<bool> isInProgramFolder(
+  String directory, {
+  String? executable,
+  bool? isWindows,
+}) async {
+  if (!(isWindows ?? Platform.isWindows)) return false;
+  final program = _plainWindowsPath(executable ?? Platform.resolvedExecutable);
+  final target = _plainWindowsPath(directory);
+  final folders = {
+    _programFolder(program),
+    _programFolder(await _realPath(program)),
+  }.nonNulls;
+  final targets = {target, await _realPath(target)};
+  return folders.any(
+    (folder) => targets.any(
+      (target) => p.equals(folder, target) || p.isWithin(folder, target),
+    ),
+  );
+}
+
+/// The folder that updating or uninstalling the program at [executable]
+/// removes files from; null when it fills a whole drive. Velopack keeps the
+/// program in `current` beside its updater, and uninstalls what is around it.
+String? _programFolder(String executable) {
+  bool isDrive(String path) => p.equals(p.rootPrefix(path), path);
+  final folder = p.dirname(executable);
+  final installation = p.dirname(folder);
+  if (p.equals(p.basename(folder), 'current') &&
+      !isDrive(installation) &&
+      File(p.join(installation, 'Update.exe')).existsSync()) {
+    return installation;
+  }
+  return isDrive(folder) ? null : folder;
+}
+
+/// [path] without the prefix that turns off the path rules of Windows.
+String _plainWindowsPath(String path) => p.normalize(
+  path
+      .replaceAll('/', r'\')
+      .replaceFirst(RegExp(r'^\\\\\?\\UNC\\', caseSensitive: false), r'\\')
+      .replaceFirst(RegExp(r'^\\\\[?.]\\(?=[A-Za-z]:)'), ''),
+);
+
+/// Where [path] really is, with links and substituted drives followed as far
+/// as it exists; [path] itself when the system does not resolve it.
+Future<String> _realPath(String path) async {
+  var existing = path;
+  while (true) {
+    try {
+      final real = await Directory(existing).resolveSymbolicLinks();
+      return p.normalize(
+        p.join(_plainWindowsPath(real), p.relative(path, from: existing)),
+      );
+    } on Object {
+      final parent = p.dirname(existing);
+      if (parent == existing) return path;
+      existing = parent;
+    }
+  }
 }
 
 Future<String> prepareDesktopCustomDownloadDirectory(

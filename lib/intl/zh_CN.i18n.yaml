@@ -344,6 +344,7 @@ settings:
       setToPlatformDefault: 下载目录已设为平台默认。
       pathNotAbsolute: 路径必须是绝对路径。
       pathNotWritable: 路径不可写入。
+      pathInProgramFolder: 下载的文件会保存到程序文件夹中，更新或卸载时会被删除。请选择其他目录。
 
   bypassSniDialog:
     title: 绕过 SNI
