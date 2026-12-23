@@ -238,6 +238,47 @@ class _Translations$update$ja extends Translations$update$en {
       '新しいバージョン ${version} があります。「このアプリについて」から更新できます。';
   @override
   String get noNewVersionFound => '新しいバージョンが見つかりません。';
+  @override
+  String downloading({required Object version}) => 'バージョン ${version} をダウンロード中';
+  @override
+  String get reconnecting => '接続が切れました。再接続しています';
+  @override
+  String ready({required Object version}) => 'バージョン ${version} をインストールできます';
+  @override
+  String get restart => '再起動して更新';
+  @override
+  String get restarting => '更新のため再起動しています';
+  @override
+  String get downloadFailed => 'アップデートをダウンロードできませんでした。';
+  @override
+  String get installFailed => 'アップデートをインストールできませんでした。';
+  @override
+  String get untrusted => 'アップデートを検証できないため、拒否しました。';
+  @override
+  String get install => 'インストール';
+  @override
+  String get confirmInstall => 'システムのダイアログでインストールを確認してください。';
+  @override
+  String get allowInstalls =>
+      'システム設定で BooruFlow にアプリのインストールを許可してから、もう一度「インストール」を選んでください。';
+  @override
+  String get restartWithDownloadsTitle => 'ダウンロードが残っていますが再起動しますか？';
+  @override
+  String restartWithDownloadsMessage({required Object count}) =>
+      '未完了のダウンロード: ${count} 件。再起動すると中断されます。停止したものはダウンロード画面で再試行できます。';
+  @override
+  String get restartAnyway => '再起動する';
+  @override
+  String get installWithDownloadsTitle => 'ダウンロードが残っていますがインストールしますか？';
+  @override
+  String installWithDownloadsMessage({required Object count}) =>
+      '未完了のダウンロード: ${count} 件。インストールするとアプリが終了し、中断されます。停止したものはダウンロード画面で再試行できます。';
+  @override
+  String get installAnyway => 'インストールする';
+  @override
+  String get getInstaller => '自動更新できる版を入手';
+  @override
+  String get getInstallerHint => 'インストールするとアプリ内で更新できます。アカウント、設定、ダウンロード履歴は残ります。';
 }
 
 // Path: postList
@@ -2069,6 +2110,35 @@ extension on TranslationsJa {
             required Object version,
           }) => '新しいバージョン ${version} があります。「このアプリについて」から更新できます。',
           'update.noNewVersionFound' => '新しいバージョンが見つかりません。',
+          'update.downloading' => ({
+            required Object version,
+          }) => 'バージョン ${version} をダウンロード中',
+          'update.reconnecting' => '接続が切れました。再接続しています',
+          'update.ready' => ({
+            required Object version,
+          }) => 'バージョン ${version} をインストールできます',
+          'update.restart' => '再起動して更新',
+          'update.restarting' => '更新のため再起動しています',
+          'update.downloadFailed' => 'アップデートをダウンロードできませんでした。',
+          'update.installFailed' => 'アップデートをインストールできませんでした。',
+          'update.untrusted' => 'アップデートを検証できないため、拒否しました。',
+          'update.install' => 'インストール',
+          'update.confirmInstall' => 'システムのダイアログでインストールを確認してください。',
+          'update.allowInstalls' =>
+            'システム設定で BooruFlow にアプリのインストールを許可してから、もう一度「インストール」を選んでください。',
+          'update.restartWithDownloadsTitle' => 'ダウンロードが残っていますが再起動しますか？',
+          'update.restartWithDownloadsMessage' => ({
+            required Object count,
+          }) => '未完了のダウンロード: ${count} 件。再起動すると中断されます。停止したものはダウンロード画面で再試行できます。',
+          'update.restartAnyway' => '再起動する',
+          'update.installWithDownloadsTitle' => 'ダウンロードが残っていますがインストールしますか？',
+          'update.installWithDownloadsMessage' => ({
+            required Object count,
+          }) => '未完了のダウンロード: ${count} 件。インストールするとアプリが終了し、中断されます。停止したものはダウンロード画面で再試行できます。',
+          'update.installAnyway' => 'インストールする',
+          'update.getInstaller' => '自動更新できる版を入手',
+          'update.getInstallerHint' =>
+            'インストールするとアプリ内で更新できます。アカウント、設定、ダウンロード履歴は残ります。',
           'postList.short' => 'ホーム',
           'postList.title' => 'ホーム',
           'postList.titleWithTags' => ({
@@ -2656,6 +2726,9 @@ extension on TranslationsJa {
             required Object failed,
           }) => '一括ダウンロード終了：${saved} 枚を保存、${failed} 枚が失敗またはキャンセル。',
           'batchDownload.done' => '完了',
+          _ => null,
+        } ??
+        switch (path) {
           'batchDownload.back' => '戻る',
           'batchDownload.first' => '先頭 N 枚',
           'batchDownload.addedCount' =>
@@ -2680,9 +2753,6 @@ extension on TranslationsJa {
           'frost.pullToRefresh' => '引っ張って更新',
           'frost.releaseToRefresh' => '離して更新',
           'frost.refreshing' => '更新中',
-          _ => null,
-        } ??
-        switch (path) {
           'frost.refreshComplete' => '更新しました',
           'frost.refreshFailed' => '更新できませんでした',
           'frost.previous' => '前へ',

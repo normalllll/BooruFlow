@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:booruflow/dev/sample_downloads.dart';
 import 'package:booruflow/dev/sample_tags.dart';
+import 'package:booruflow/dev/sample_updates.dart';
 import 'package:booruflow/features/booru/booru_logic.dart';
 import 'package:booruflow/features/booru/services/booru_service.dart';
 import 'package:booruflow/features/browse/collection_logic.dart';
@@ -15,7 +16,7 @@ import 'package:booruflow/features/search/logic.dart' as search;
 import 'package:booruflow/features/settings/network/network_logic.dart';
 import 'package:booruflow/features/settings/network/proxy_logic.dart';
 import 'package:booruflow/features/settings/network/services/proxy_connection.dart';
-import 'package:booruflow/features/update/logic.dart';
+import 'package:booruflow/features/update/app_updates.dart';
 import 'package:booruflow/src/rust/api/booru_auth.dart';
 import 'package:booruflow/src/rust/api/booru_download.dart'
     show MediaCancel, MediaFetchEvent, PreparedDownload;
@@ -407,5 +408,5 @@ final List<Override> sampleOverrides = [
       latency: Duration(milliseconds: 128),
     ),
   ),
-  updateLookupProvider.overrideWithValue(() async => null),
+  appUpdaterProvider.overrideWith((ref) => sampleUpdater(sampleUpdate)),
 ];

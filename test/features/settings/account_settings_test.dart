@@ -1,9 +1,8 @@
 import 'dart:async';
-import 'package:booruflow/features/about/about_page.dart';
+
 import 'package:booruflow/features/booru/booru_logic.dart';
 import 'package:booruflow/features/booru/services/booru_service.dart';
 import 'package:booruflow/features/settings/widgets/account_editor.dart';
-import 'package:booruflow/features/update/logic.dart';
 import 'package:booruflow/intl/translations.g.dart';
 import 'package:booruflow/src/rust/api/booru_auth.dart';
 import 'package:booruflow/src/rust/api/booru_engine.dart';
@@ -11,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frost_ui/frost_ui.dart';
+
 import '../../support/browse_support.dart' show browseTestApp;
 import '../discovery/search_interaction_test.dart' show testSource;
 
@@ -241,45 +241,6 @@ void main() {
       expect(service.saves, 2);
       expect(find.byType(FrostDialog), findsNothing);
       expect(tester.takeException(), isNull);
-    },
-  );
-  testWidgets(
-    'update lookup is explicit, runs once while pending and exposes download without launching it',
-    (tester) async {
-      var calls = 0;
-      final pending = Completer<UpdateInfo?>();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            updateLookupProvider.overrideWithValue(() {
-              calls++;
-              return pending.future;
-            }),
-          ],
-          child: browseTestApp(
-            const SingleChildScrollView(primary: false, child: AboutPage()),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(calls, 0);
-      await tester.tap(find.text(t.settingsV2.checkUpdates));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      expect(find.byType(FrostActivityIndicator), findsOneWidget);
-      await tester.tap(find.text(t.settingsV2.checkUpdates));
-      await tester.pump();
-      expect(calls, 1);
-      pending.complete(
-        UpdateInfo(
-          version: '1.2.3',
-          download: Uri.parse('https://example.test/update.zip'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(t.about.downloadUpdate), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
     },
   );
 }

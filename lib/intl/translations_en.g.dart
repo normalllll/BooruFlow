@@ -263,6 +263,69 @@ class Translations$update$en {
 
   /// en: 'No new version found.'
   String get noNewVersionFound => 'No new version found.';
+
+  /// en: 'Downloading version $version'
+  String downloading({required Object version}) =>
+      'Downloading version ${version}';
+
+  /// en: 'Connection lost, reconnecting'
+  String get reconnecting => 'Connection lost, reconnecting';
+
+  /// en: 'Version $version is ready to install'
+  String ready({required Object version}) =>
+      'Version ${version} is ready to install';
+
+  /// en: 'Restart to update'
+  String get restart => 'Restart to update';
+
+  /// en: 'Restarting to update'
+  String get restarting => 'Restarting to update';
+
+  /// en: 'The update could not be downloaded.'
+  String get downloadFailed => 'The update could not be downloaded.';
+
+  /// en: 'The update could not be installed.'
+  String get installFailed => 'The update could not be installed.';
+
+  /// en: 'The update could not be verified and was refused.'
+  String get untrusted => 'The update could not be verified and was refused.';
+
+  /// en: 'Install'
+  String get install => 'Install';
+
+  /// en: 'Confirm the installation in the system dialog.'
+  String get confirmInstall => 'Confirm the installation in the system dialog.';
+
+  /// en: 'Allow BooruFlow to install apps in the system settings, then choose Install again.'
+  String get allowInstalls =>
+      'Allow BooruFlow to install apps in the system settings, then choose Install again.';
+
+  /// en: 'Restart with unfinished downloads?'
+  String get restartWithDownloadsTitle => 'Restart with unfinished downloads?';
+
+  /// en: 'Unfinished downloads: $count. Restarting interrupts them; you can retry any that stopped on the Downloads page.'
+  String restartWithDownloadsMessage({required Object count}) =>
+      'Unfinished downloads: ${count}. Restarting interrupts them; you can retry any that stopped on the Downloads page.';
+
+  /// en: 'Restart anyway'
+  String get restartAnyway => 'Restart anyway';
+
+  /// en: 'Install with unfinished downloads?'
+  String get installWithDownloadsTitle => 'Install with unfinished downloads?';
+
+  /// en: 'Unfinished downloads: $count. Installing closes the app and interrupts them; you can retry any that stopped on the Downloads page.'
+  String installWithDownloadsMessage({required Object count}) =>
+      'Unfinished downloads: ${count}. Installing closes the app and interrupts them; you can retry any that stopped on the Downloads page.';
+
+  /// en: 'Install anyway'
+  String get installAnyway => 'Install anyway';
+
+  /// en: 'Get the self-updating version'
+  String get getInstaller => 'Get the self-updating version';
+
+  /// en: 'Install it to update inside the app. Your accounts, settings and downloads are kept.'
+  String get getInstallerHint =>
+      'Install it to update inside the app. Your accounts, settings and downloads are kept.';
 }
 
 // Path: postList
@@ -2712,6 +2775,37 @@ extension on Translations {
             required Object version,
           }) => 'Version ${version} is available. Open About to download the update.',
           'update.noNewVersionFound' => 'No new version found.',
+          'update.downloading' => ({
+            required Object version,
+          }) => 'Downloading version ${version}',
+          'update.reconnecting' => 'Connection lost, reconnecting',
+          'update.ready' => ({
+            required Object version,
+          }) => 'Version ${version} is ready to install',
+          'update.restart' => 'Restart to update',
+          'update.restarting' => 'Restarting to update',
+          'update.downloadFailed' => 'The update could not be downloaded.',
+          'update.installFailed' => 'The update could not be installed.',
+          'update.untrusted' =>
+            'The update could not be verified and was refused.',
+          'update.install' => 'Install',
+          'update.confirmInstall' =>
+            'Confirm the installation in the system dialog.',
+          'update.allowInstalls' => 'Allow BooruFlow to install apps in the system settings, then choose Install again.',
+          'update.restartWithDownloadsTitle' =>
+            'Restart with unfinished downloads?',
+          'update.restartWithDownloadsMessage' => ({
+            required Object count,
+          }) => 'Unfinished downloads: ${count}. Restarting interrupts them; you can retry any that stopped on the Downloads page.',
+          'update.restartAnyway' => 'Restart anyway',
+          'update.installWithDownloadsTitle' =>
+            'Install with unfinished downloads?',
+          'update.installWithDownloadsMessage' => ({
+            required Object count,
+          }) => 'Unfinished downloads: ${count}. Installing closes the app and interrupts them; you can retry any that stopped on the Downloads page.',
+          'update.installAnyway' => 'Install anyway',
+          'update.getInstaller' => 'Get the self-updating version',
+          'update.getInstallerHint' => 'Install it to update inside the app. Your accounts, settings and downloads are kept.',
           'postList.short' => 'Home',
           'postList.title' => 'Home',
           'postList.titleWithTags' => ({
@@ -3337,6 +3431,9 @@ extension on Translations {
             required Object failed,
           }) => 'Batch finished: ${saved} saved, ${failed} failed or cancelled.',
           'batchDownload.done' => 'Done',
+          _ => null,
+        } ??
+        switch (path) {
           'batchDownload.back' => 'Back',
           'batchDownload.first' => 'First N',
           'batchDownload.addedCount' =>
@@ -3365,9 +3462,6 @@ extension on Translations {
           'frost.pullToRefresh' => 'Pull to refresh',
           'frost.releaseToRefresh' => 'Release to refresh',
           'frost.refreshing' => 'Refreshing',
-          _ => null,
-        } ??
-        switch (path) {
           'frost.refreshComplete' => 'Refresh complete',
           'frost.refreshFailed' => 'Refresh failed',
           'frost.previous' => 'Previous',

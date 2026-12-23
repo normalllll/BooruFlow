@@ -1,38 +1,17 @@
 import 'package:booruflow/app/frost_config.dart';
 import 'package:booruflow/core/app_runtime.dart';
-import 'package:booruflow/features/update/logic.dart';
+import 'package:booruflow/features/update/app_updates.dart';
+import 'package:booruflow/features/update/update_section.dart';
 import 'package:booruflow/intl/translations.g.dart';
-import 'package:booruflow/shared/action_runner_builder.dart';
-import 'package:booruflow/shared/app_toast.dart';
 import 'package:booruflow/shared/loading_content.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frost_ui/frost_ui.dart';
 import 'package:frost_ui/social.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
-class AboutPage extends ConsumerWidget {
+class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
-  Future<bool> _check(BuildContext context, WidgetRef ref) async {
-    try {
-      final result = await ref.read(updateCheckProvider.notifier).check();
-      if (!context.mounted) return false;
-      if (result == null) {
-        AppToast.show(t.update.noNewVersionFound);
-      } else if (result.download == null) {
-        AppToast.error(t.update.selectDownloadUrlFailed);
-      } else {
-        AppToast.show(t.update.newVersionFound(version: result.version));
-      }
-      return true;
-    } catch (error) {
-      if (context.mounted) {
-        AppToast.errorWithCause(t.update.checkUpdateFailed, error);
-      }
-      return false;
-    }
-  }
 
   Widget _link(String title, String url) => FrostListRow(
     title: title,
@@ -40,9 +19,8 @@ class AboutPage extends ConsumerWidget {
     onPressed: () => launchUrlString(url, mode: LaunchMode.externalApplication),
   );
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = Translations.of(context);
-    final check = ref.watch(updateCheckProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -59,45 +37,12 @@ class AboutPage extends ConsumerWidget {
             ],
           ),
         ),
-        if (check.result case final result?)
-          FrostInlineBanner(
-            tone: FrostBannerTone.info,
-            message: t.settingsDetails.updateAvailable(version: result.version),
-            actionLabel: result.download != null
-                ? t.about.downloadUpdate
-                : null,
-            onAction: result.download == null
-                ? null
-                : () => launchUrlString(
-                    result.download.toString(),
-                    mode: LaunchMode.externalApplication,
-                  ),
-          )
-        else
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ActionRunnerBuilder(
-              // A toast reports the result.
-              showsResult: false,
-              builder: (context, runner) => FrostButton(
-                label: t.settingsV2.checkUpdates,
-                icon: appIcons.refresh,
-                onPressed: () => runner.run(() => _check(context, ref)),
-                state: runner.state,
-              ),
-            ),
-          ),
+        const UpdateSection(),
         const SizedBox(height: FrostGap.section),
         FrostGroupedSection(
           children: [
-            _link(
-              t.about.projectUrl,
-              'https://github.com/normalllll/BooruFlow',
-            ),
-            _link(
-              t.about.publishPage,
-              'https://github.com/normalllll/BooruFlow/releases/latest',
-            ),
+            _link(t.about.projectUrl, projectUrl),
+            _link(t.about.publishPage, latestReleaseUrl),
             _link(
               t.settingsDetails.communityTelegram,
               'https://t.me/+ONtNV3HTQ0NhMzVh',

@@ -8,96 +8,131 @@ part of 'logic.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// What the updater is at. It stays across navigation, like the updater.
 
-@ProviderFor(updateLookup)
-final updateLookupProvider = UpdateLookupProvider._();
+@ProviderFor(appUpdateState)
+final appUpdateStateProvider = AppUpdateStateProvider._();
 
-final class UpdateLookupProvider
-    extends $FunctionalProvider<UpdateLookup, UpdateLookup, UpdateLookup>
-    with $Provider<UpdateLookup> {
-  UpdateLookupProvider._()
+/// What the updater is at. It stays across navigation, like the updater.
+
+final class AppUpdateStateProvider
+    extends $FunctionalProvider<AppUpdateState, AppUpdateState, AppUpdateState>
+    with $Provider<AppUpdateState> {
+  /// What the updater is at. It stays across navigation, like the updater.
+  AppUpdateStateProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'updateLookupProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$updateLookupHash();
-
-  @$internal
-  @override
-  $ProviderElement<UpdateLookup> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  UpdateLookup create(Ref ref) {
-    return updateLookup(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(UpdateLookup value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<UpdateLookup>(value),
-    );
-  }
-}
-
-String _$updateLookupHash() => r'efa99e49ab2d5df259dba8bdc8b74d747b01da71';
-
-@ProviderFor(UpdateCheck)
-final updateCheckProvider = UpdateCheckProvider._();
-
-final class UpdateCheckProvider
-    extends $NotifierProvider<UpdateCheck, UpdateCheckState> {
-  UpdateCheckProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'updateCheckProvider',
+        name: r'appUpdateStateProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$updateCheckHash();
+  String debugGetCreateSourceHash() => _$appUpdateStateHash();
 
   @$internal
   @override
-  UpdateCheck create() => UpdateCheck();
+  $ProviderElement<AppUpdateState> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AppUpdateState create(Ref ref) {
+    return appUpdateState(ref);
+  }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(UpdateCheckState value) {
+  Override overrideWithValue(AppUpdateState value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<UpdateCheckState>(value),
+      providerOverride: $SyncValueProvider<AppUpdateState>(value),
     );
   }
 }
 
-String _$updateCheckHash() => r'44f9c06b9022a56b48e48251caab53d9eb8ab02e';
+String _$appUpdateStateHash() => r'058e6d91aea957df38b881f2376fed2205327fe5';
 
-abstract class _$UpdateCheck extends $Notifier<UpdateCheckState> {
-  UpdateCheckState build();
-  @$mustCallSuper
+/// Where the user gets the available release when the app does not install it
+/// itself; null when the release has nothing for this platform.
+
+@ProviderFor(manualDownload)
+final manualDownloadProvider = ManualDownloadProvider._();
+
+/// Where the user gets the available release when the app does not install it
+/// itself; null when the release has nothing for this platform.
+
+final class ManualDownloadProvider
+    extends $FunctionalProvider<AsyncValue<Uri?>, Uri?, FutureOr<Uri?>>
+    with $FutureModifier<Uri?>, $FutureProvider<Uri?> {
+  /// Where the user gets the available release when the app does not install it
+  /// itself; null when the release has nothing for this platform.
+  ManualDownloadProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'manualDownloadProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
   @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<UpdateCheckState, UpdateCheckState>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<UpdateCheckState, UpdateCheckState>,
-              UpdateCheckState,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
+  String debugGetCreateSourceHash() => _$manualDownloadHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Uri?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Uri?> create(Ref ref) {
+    return manualDownload(ref);
   }
 }
+
+String _$manualDownloadHash() => r'ac12c065bfc84b9b4315aca2fdc536cadc816cd2';
+
+/// The installer of the version that updates itself, for an official copy that
+/// cannot.
+
+@ProviderFor(selfUpdatingInstaller)
+final selfUpdatingInstallerProvider = SelfUpdatingInstallerProvider._();
+
+/// The installer of the version that updates itself, for an official copy that
+/// cannot.
+
+final class SelfUpdatingInstallerProvider
+    extends $FunctionalProvider<AsyncValue<Uri?>, Uri?, FutureOr<Uri?>>
+    with $FutureModifier<Uri?>, $FutureProvider<Uri?> {
+  /// The installer of the version that updates itself, for an official copy that
+  /// cannot.
+  SelfUpdatingInstallerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'selfUpdatingInstallerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$selfUpdatingInstallerHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Uri?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Uri?> create(Ref ref) {
+    return selfUpdatingInstaller(ref);
+  }
+}
+
+String _$selfUpdatingInstallerHash() =>
+    r'0b919780857bb7d38fae82bbf568d47ade5f32b8';

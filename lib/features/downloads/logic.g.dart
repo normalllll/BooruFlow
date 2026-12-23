@@ -358,6 +358,56 @@ final class CountedDownloadsProvider
 
 String _$countedDownloadsHash() => r'891c3f23320f4b879ecbbc55c76eeaaf0fa17c11';
 
+/// The downloads that closing the app interrupts: all in the activity count
+/// except the ones the user paused.
+
+@ProviderFor(interruptibleDownloads)
+final interruptibleDownloadsProvider = InterruptibleDownloadsProvider._();
+
+/// The downloads that closing the app interrupts: all in the activity count
+/// except the ones the user paused.
+
+final class InterruptibleDownloadsProvider
+    extends $FunctionalProvider<int, int, int>
+    with $Provider<int> {
+  /// The downloads that closing the app interrupts: all in the activity count
+  /// except the ones the user paused.
+  InterruptibleDownloadsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'interruptibleDownloadsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$interruptibleDownloadsHash();
+
+  @$internal
+  @override
+  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int create(Ref ref) {
+    return interruptibleDownloads(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$interruptibleDownloadsHash() =>
+    r'2c2f796eddfee17e7f3ecb9e5ac4bea611eee753';
+
 /// Weighted determinate progress; unknown sizes keep the count but no ring.
 /// A tap whose task is not listed yet already counts.
 

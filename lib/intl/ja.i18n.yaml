@@ -42,6 +42,25 @@ update:
   selectDownloadUrlFailed: ダウンロードURLが見つかりません。\nプロジェクトページにアクセスし、手動で更新するか、プロジェクトのIssueページでヘルプを求めてください。
   newVersionFound: "新しいバージョン $version があります。「このアプリについて」から更新できます。"
   noNewVersionFound: 新しいバージョンが見つかりません。
+  downloading: "バージョン $version をダウンロード中"
+  reconnecting: "接続が切れました。再接続しています"
+  ready: "バージョン $version をインストールできます"
+  restart: "再起動して更新"
+  restarting: "更新のため再起動しています"
+  downloadFailed: "アップデートをダウンロードできませんでした。"
+  installFailed: "アップデートをインストールできませんでした。"
+  untrusted: "アップデートを検証できないため、拒否しました。"
+  install: "インストール"
+  confirmInstall: "システムのダイアログでインストールを確認してください。"
+  allowInstalls: "システム設定で BooruFlow にアプリのインストールを許可してから、もう一度「インストール」を選んでください。"
+  restartWithDownloadsTitle: "ダウンロードが残っていますが再起動しますか？"
+  restartWithDownloadsMessage: "未完了のダウンロード: $count 件。再起動すると中断されます。停止したものはダウンロード画面で再試行できます。"
+  restartAnyway: "再起動する"
+  installWithDownloadsTitle: "ダウンロードが残っていますがインストールしますか？"
+  installWithDownloadsMessage: "未完了のダウンロード: $count 件。インストールするとアプリが終了し、中断されます。停止したものはダウンロード画面で再試行できます。"
+  installAnyway: "インストールする"
+  getInstaller: "自動更新できる版を入手"
+  getInstallerHint: "インストールするとアプリ内で更新できます。アカウント、設定、ダウンロード履歴は残ります。"
 
 postList:
   short: "ホーム"

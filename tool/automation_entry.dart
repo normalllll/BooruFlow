@@ -3,14 +3,22 @@ import 'dart:ffi';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:booruflow/app/app_router.dart';
+import 'package:booruflow/core/settings/logic.dart';
+import 'package:booruflow/dev/sample_updates.dart';
+import 'package:booruflow/features/update/app_updates.dart';
+import 'package:booruflow/features/update/logic.dart';
 import 'package:booruflow/shared/app_toast.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_driver/driver_extension.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderContainer, ProviderScope;
 import 'package:flutter_test/flutter_test.dart'
     show simulateKeyDownEvent, simulateKeyUpEvent;
+import 'package:frost_ui/frost_ui.dart' show FrostThemeMode;
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'sample_main.dart' show startSample;
@@ -203,6 +211,35 @@ Future<void> main(List<String> args) async {
           await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
           await _frame();
           return jsonEncode(_state());
+        case 'theme':
+          // Light or dark, as the appearance setting would set it.
+          final settings = _container().read(settingsProvider);
+          await _container()
+              .read(settingsProvider.notifier)
+              .setAppearance(
+                settings.appearance.copyWith(
+                  mode: FrostThemeMode.values.byName(
+                    request['value']! as String,
+                  ),
+                ),
+              );
+          await _frame();
+          return jsonEncode(_state());
+        case 'textScale':
+          // The text size of the whole app: a factor such as 1 or 2.
+          _textScale.value = double.parse(request['value']! as String);
+          await _frame();
+          return jsonEncode(_state());
+        case 'update':
+          // About with what the sample updater finds, by [SampleUpdate] name.
+          sampleUpdate = SampleUpdate.values.byName(
+            request['value']! as String,
+          );
+          _container().invalidate(appUpdaterProvider);
+          AppRouter.router.go('/settings/about');
+          await _container().read(appUpdaterProvider).checkQuietly();
+          await _frame();
+          return jsonEncode(_state());
         case 'errors':
           return jsonEncode(_errors);
         case 'frames':
@@ -283,6 +320,7 @@ Future<void> main(List<String> args) async {
   await startSample(
     sampleData: !realData && !args.contains('--real-data'),
     keepProfile: args.contains('--keep-profile'),
+    host: _scaledText,
   );
   WidgetsBinding.instance.addTimingsCallback(_frames.addAll);
   // The iOS Simulator session checks the app's bundle identifier.
@@ -298,6 +336,29 @@ Future<void> main(List<String> args) async {
     _instanceToken = token;
   }
 }
+
+/// The factor of the `textScale` command; null follows the system.
+final _textScale = ValueNotifier<double?>(null);
+
+Widget _scaledText(Widget app) => MediaQuery.fromView(
+  view: WidgetsBinding.instance.platformDispatcher.implicitView!,
+  child: ValueListenableBuilder(
+    valueListenable: _textScale,
+    builder: (context, scale, app) {
+      final media = MediaQuery.of(context);
+      return MediaQuery(
+        data: scale == null
+            ? media
+            : media.copyWith(textScaler: TextScaler.linear(scale)),
+        child: app!,
+      );
+    },
+    child: app,
+  ),
+);
+
+ProviderContainer _container() =>
+    ProviderScope.containerOf(AppRouter.rootNavigatorKey.currentContext!);
 
 String? _bundleId;
 String? _instanceToken;

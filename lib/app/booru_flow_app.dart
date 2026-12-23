@@ -5,11 +5,12 @@ import 'package:booruflow/core/app_runtime.dart';
 import 'package:booruflow/core/settings/background.dart';
 import 'package:booruflow/core/settings/logic.dart';
 import 'package:booruflow/features/tags/tag_translations_service.dart';
+import 'package:booruflow/features/update/app_updates.dart';
 import 'package:booruflow/features/update/logic.dart';
+import 'package:booruflow/features/update/update_notice.dart';
 import 'package:booruflow/intl/locale_preferences.dart';
 import 'package:booruflow/intl/translations.g.dart';
 import 'package:booruflow/shared/app_navigation.dart';
-import 'package:booruflow/shared/app_toast.dart';
 import 'package:booruflow/ui/custom/download_flight.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -74,17 +75,9 @@ class _BooruFlowAppState extends ConsumerState<BooruFlowApp> {
   }
 
   Future<void> _checkForUpdate() async {
-    try {
-      final update = await ref.read(updateCheckProvider.notifier).check();
-      if (!mounted || update == null) return;
-      FrostToast.actionableInfo(
-        t.update.newVersionFound(version: update.version),
-        actionLabel: t.about.title,
-        onAction: () => AppRouter.router.go('/settings/about'),
-      );
-    } catch (error) {
-      if (mounted) AppToast.errorWithCause(t.update.checkUpdateFailed, error);
-    }
+    final updater = ref.read(appUpdaterProvider);
+    await updater.checkQuietly();
+    if (mounted) announceUpdate(updater.value);
   }
 
   @override

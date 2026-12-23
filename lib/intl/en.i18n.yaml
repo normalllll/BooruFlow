@@ -42,6 +42,25 @@ update:
   selectDownloadUrlFailed: Unable to find download URL.\nPlease visit the project page to manually update or seek help on the project issue page.
   newVersionFound: "Version $version is available. Open About to download the update."
   noNewVersionFound: No new version found.
+  downloading: "Downloading version $version"
+  reconnecting: "Connection lost, reconnecting"
+  ready: "Version $version is ready to install"
+  restart: "Restart to update"
+  restarting: "Restarting to update"
+  downloadFailed: "The update could not be downloaded."
+  installFailed: "The update could not be installed."
+  untrusted: "The update could not be verified and was refused."
+  install: "Install"
+  confirmInstall: "Confirm the installation in the system dialog."
+  allowInstalls: "Allow BooruFlow to install apps in the system settings, then choose Install again."
+  restartWithDownloadsTitle: "Restart with unfinished downloads?"
+  restartWithDownloadsMessage: "Unfinished downloads: $count. Restarting interrupts them; you can retry any that stopped on the Downloads page."
+  restartAnyway: "Restart anyway"
+  installWithDownloadsTitle: "Install with unfinished downloads?"
+  installWithDownloadsMessage: "Unfinished downloads: $count. Installing closes the app and interrupts them; you can retry any that stopped on the Downloads page."
+  installAnyway: "Install anyway"
+  getInstaller: "Get the self-updating version"
+  getInstallerHint: "Install it to update inside the app. Your accounts, settings and downloads are kept."
 
 postList:
   short: "Home"

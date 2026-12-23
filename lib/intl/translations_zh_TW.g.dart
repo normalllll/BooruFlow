@@ -236,6 +236,46 @@ class Translations$update$zh_TW extends Translations$update$en {
       '有新版本 ${version}。請前往「關於」下載更新。';
   @override
   String get noNewVersionFound => '沒有新版本。';
+  @override
+  String downloading({required Object version}) => '正在下載 ${version}';
+  @override
+  String get reconnecting => '連線中斷，正在重新連線';
+  @override
+  String ready({required Object version}) => '${version} 已可安裝';
+  @override
+  String get restart => '重新啟動並更新';
+  @override
+  String get restarting => '正在重新啟動以更新';
+  @override
+  String get downloadFailed => '更新下載失敗。';
+  @override
+  String get installFailed => '更新安裝失敗。';
+  @override
+  String get untrusted => '無法驗證更新套件，已拒絕更新。';
+  @override
+  String get install => '安裝';
+  @override
+  String get confirmInstall => '請在系統對話框中確認安裝。';
+  @override
+  String get allowInstalls => '請在系統設定中允許 BooruFlow 安裝應用程式，然後再次選擇「安裝」。';
+  @override
+  String get restartWithDownloadsTitle => '下載尚未完成，仍要重新啟動？';
+  @override
+  String restartWithDownloadsMessage({required Object count}) =>
+      '未完成的下載：${count} 項。重新啟動會中斷它們，停止的工作可在下載頁面重試。';
+  @override
+  String get restartAnyway => '仍要重新啟動';
+  @override
+  String get installWithDownloadsTitle => '下載尚未完成，仍要安裝？';
+  @override
+  String installWithDownloadsMessage({required Object count}) =>
+      '未完成的下載：${count} 項。安裝會關閉應用程式並中斷它們，停止的工作可在下載頁面重試。';
+  @override
+  String get installAnyway => '仍要安裝';
+  @override
+  String get getInstaller => '取得可自動更新的版本';
+  @override
+  String get getInstallerHint => '安裝後可在應用程式內更新，帳號、設定和下載紀錄都會保留。';
 }
 
 // Path: postList
@@ -2054,6 +2094,31 @@ extension on TranslationsZhTw {
             required Object version,
           }) => '有新版本 ${version}。請前往「關於」下載更新。',
           'update.noNewVersionFound' => '沒有新版本。',
+          'update.downloading' => ({
+            required Object version,
+          }) => '正在下載 ${version}',
+          'update.reconnecting' => '連線中斷，正在重新連線',
+          'update.ready' => ({required Object version}) => '${version} 已可安裝',
+          'update.restart' => '重新啟動並更新',
+          'update.restarting' => '正在重新啟動以更新',
+          'update.downloadFailed' => '更新下載失敗。',
+          'update.installFailed' => '更新安裝失敗。',
+          'update.untrusted' => '無法驗證更新套件，已拒絕更新。',
+          'update.install' => '安裝',
+          'update.confirmInstall' => '請在系統對話框中確認安裝。',
+          'update.allowInstalls' => '請在系統設定中允許 BooruFlow 安裝應用程式，然後再次選擇「安裝」。',
+          'update.restartWithDownloadsTitle' => '下載尚未完成，仍要重新啟動？',
+          'update.restartWithDownloadsMessage' => ({
+            required Object count,
+          }) => '未完成的下載：${count} 項。重新啟動會中斷它們，停止的工作可在下載頁面重試。',
+          'update.restartAnyway' => '仍要重新啟動',
+          'update.installWithDownloadsTitle' => '下載尚未完成，仍要安裝？',
+          'update.installWithDownloadsMessage' => ({
+            required Object count,
+          }) => '未完成的下載：${count} 項。安裝會關閉應用程式並中斷它們，停止的工作可在下載頁面重試。',
+          'update.installAnyway' => '仍要安裝',
+          'update.getInstaller' => '取得可自動更新的版本',
+          'update.getInstallerHint' => '安裝後可在應用程式內更新，帳號、設定和下載紀錄都會保留。',
           'postList.short' => '首頁',
           'postList.title' => '首頁',
           'postList.titleWithTags' => ({
@@ -2621,6 +2686,9 @@ extension on TranslationsZhTw {
             required Object failed,
           }) => '批次下載結束：已儲存 ${saved} 張，失敗或取消 ${failed} 張。',
           'batchDownload.done' => '完成',
+          _ => null,
+        } ??
+        switch (path) {
           'batchDownload.back' => '返回',
           'batchDownload.first' => '前 N 張',
           'batchDownload.addedCount' =>
@@ -2645,9 +2713,6 @@ extension on TranslationsZhTw {
           'frost.pullToRefresh' => '下拉重新整理',
           'frost.releaseToRefresh' => '放開以重新整理',
           'frost.refreshing' => '重新整理中',
-          _ => null,
-        } ??
-        switch (path) {
           'frost.refreshComplete' => '重新整理完成',
           'frost.refreshFailed' => '重新整理失敗',
           'frost.previous' => '上一個',

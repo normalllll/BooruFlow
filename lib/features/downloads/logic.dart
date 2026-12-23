@@ -120,6 +120,17 @@ Set<DownloadIdentity> countedDownloads(Ref ref) {
   return {...claimed, for (final item in active) ?item.snapshot.identity};
 }
 
+/// The downloads that closing the app interrupts: all in the activity count
+/// except the ones the user paused.
+@riverpod
+int interruptibleDownloads(Ref ref) {
+  final (:active, :claimed) = _activeDownloads(ref);
+  return claimed.length +
+      active
+          .where((item) => item.snapshot.status != DownloadStatus.paused)
+          .length;
+}
+
 /// Weighted determinate progress; unknown sizes keep the count but no ring.
 /// A tap whose task is not listed yet already counts.
 @riverpod

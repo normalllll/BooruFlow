@@ -42,6 +42,25 @@ update:
   selectDownloadUrlFailed: 找不到下载链接。\n请访问项目页面手动更新，或在项目 Issue 页面寻求帮助。
   newVersionFound: "发现新版本: $version。请转到“关于”页面并点击“下载更新”。"
   noNewVersionFound: 没有新版本。
+  downloading: "正在下载 $version"
+  reconnecting: "连接中断，正在重新连接"
+  ready: "$version 已可安装"
+  restart: "重启并更新"
+  restarting: "正在重启以更新"
+  downloadFailed: "更新下载失败。"
+  installFailed: "更新安装失败。"
+  untrusted: "无法验证更新包，已拒绝更新。"
+  install: "安装"
+  confirmInstall: "请在系统弹窗中确认安装。"
+  allowInstalls: "请在系统设置中允许 BooruFlow 安装应用，然后再次点击“安装”。"
+  restartWithDownloadsTitle: "下载尚未完成，仍要重启？"
+  restartWithDownloadsMessage: "未完成的下载：$count 项。重启会中断它们，停止的任务可在下载页重试。"
+  restartAnyway: "仍要重启"
+  installWithDownloadsTitle: "下载尚未完成，仍要安装？"
+  installWithDownloadsMessage: "未完成的下载：$count 项。安装会关闭应用并中断它们，停止的任务可在下载页重试。"
+  installAnyway: "仍要安装"
+  getInstaller: "获取可自动更新的版本"
+  getInstallerHint: "安装后可在应用内更新，账号、设置和下载记录都会保留。"
 
 postList:
   short: "首页"

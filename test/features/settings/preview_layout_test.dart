@@ -8,9 +8,12 @@ import 'package:booruflow/features/update/logic.dart';
 import 'package:booruflow/intl/translations.g.dart';
 import 'package:booruflow/src/rust/api/booru_models.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_release_updater/flutter_release_updater.dart';
+import 'package:flutter_release_updater/testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frost_ui/frost_ui.dart';
+
 import '../../support/browse_support.dart' show browseTestApp;
 import '../discovery/search_interaction_test.dart' show testSource;
 
@@ -19,16 +22,6 @@ class _Store implements SettingsServiceStore {
   Map<String, dynamic> load() => {};
   @override
   Future<void> write(String key, dynamic value) async {}
-}
-
-class _Update extends UpdateCheck {
-  @override
-  UpdateCheckState build() => UpdateCheckState(
-    result: UpdateInfo(
-      version: '1.2.3',
-      download: Uri.parse('https://example.invalid/update'),
-    ),
-  );
 }
 
 void main() {
@@ -41,7 +34,9 @@ void main() {
       booruServiceProvider.overrideWithValue(
         BooruService()..useSourcesForTesting([testSource('danbooru')]),
       ),
-      updateCheckProvider.overrideWith(_Update.new),
+      appUpdateStateProvider.overrideWithValue(
+        const UpdateAvailable(newRelease),
+      ),
     ],
     child: browseTestApp(child, scale: scale),
   );

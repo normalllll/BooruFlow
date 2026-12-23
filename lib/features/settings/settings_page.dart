@@ -184,7 +184,9 @@ class _SettingsNavigation extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final config = ref.watch(networkConfigProvider);
     final sources = ref.watch(booruSourcesProvider);
-    final update = ref.watch(updateCheckProvider).result;
+    final hasUpdate = ref.watch(
+      appUpdateStateProvider.select((state) => state.hasUpdate),
+    );
     String? value(SettingsSection section) => switch (section) {
       SettingsSection.appearance => switch (settings.appearance.mode) {
         FrostThemeMode.light => t.settings.light,
@@ -209,7 +211,7 @@ class _SettingsNavigation extends ConsumerWidget {
       title: section.title,
       leading: FrostGlyph.icon(_sectionIcon(section)),
       value: value(section),
-      trailing: section == SettingsSection.about && update != null
+      trailing: section == SettingsSection.about && hasUpdate
           ? const FrostCountBadge(count: 1)
           : null,
       accessory: FrostRowAccessory.chevron,
