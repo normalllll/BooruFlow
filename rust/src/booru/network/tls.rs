@@ -1,6 +1,6 @@
 use reqwest::ClientBuilder;
 
-pub(super) fn client_builder() -> ClientBuilder {
+pub(crate) fn client_builder() -> ClientBuilder {
     // reqwest's rustls-no-provider requires registration before Client::build.
     // Registration is process-wide; repeated/concurrent builders are harmless.
     let _ = rustls::crypto::ring::default_provider().install_default();
