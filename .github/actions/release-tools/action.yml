@@ -1,0 +1,26 @@
+name: Check out the release tools
+description: >-
+  Checks out flutter_release_updater to .release-tools, at the revision the app
+  is built with.
+runs:
+  using: composite
+  steps:
+    - name: Read the pinned revision
+      id: pin
+      shell: bash
+      run: |
+        dart=$(tr -d '\r' < pubspec.yaml | sed -n '/^  flutter_release_updater:$/,/^  [a-z]/s/^      ref: \([0-9a-f]\{40\}\)$/\1/p')
+        rust=$(tr -d '\r' < rust/Cargo.toml | sed -n 's/^release_updater = .* rev = "\([0-9a-f]\{40\}\)".*/\1/p')
+        if [ -z "$dart" ] || [ "$dart" != "$rust" ]; then
+          echo "flutter_release_updater is pinned to '$dart' in pubspec.yaml and '$rust' in rust/Cargo.toml"
+          exit 1
+        fi
+        echo "revision=$dart" >> "$GITHUB_OUTPUT"
+
+    - name: Check out flutter_release_updater
+      uses: actions/checkout@v6
+      with:
+        repository: normalllll/flutter_release_updater
+        ref: ${{ steps.pin.outputs.revision }}
+        path: .release-tools
+        persist-credentials: false
