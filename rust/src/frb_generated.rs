@@ -1267,7 +1267,7 @@ fn wire__crate__api__booru_engine__BooruEngine_prepare_video_request_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "BooruEngine_prepare_video_request",
             port: Some(port_),
@@ -1289,28 +1289,36 @@ fn wire__crate__api__booru_engine__BooruEngine_prepare_video_request_impl(
             let api_request =
                 <crate::api::booru_models::MediaRequest>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::booru::error::BooruError>((move || {
-                    let mut api_that_guard = None;
-                    let decode_indices_ =
-                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
-                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
-                                &api_that, 0, false,
-                            ),
-                        ]);
-                    for i in decode_indices_ {
-                        match i {
-                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
-                            _ => unreachable!(),
+            move |context| async move {
+                transform_result_sse::<_, crate::booru::error::BooruError>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
                         }
-                    }
-                    let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = crate::api::booru_engine::BooruEngine::prepare_video_request(
-                        &*api_that_guard,
-                        api_request,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok =
+                            crate::api::booru_engine::BooruEngine::prepare_video_request(
+                                &*api_that_guard,
+                                api_request,
+                            )
+                            .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -3000,6 +3008,7 @@ impl SseDecode for crate::api::booru_models::BooruProtocol {
             3 => crate::api::booru_models::BooruProtocol::WallhavenV1,
             4 => crate::api::booru_models::BooruProtocol::AnimePicturesV3,
             5 => crate::api::booru_models::BooruProtocol::Zerochan,
+            6 => crate::api::booru_models::BooruProtocol::Sankaku,
             _ => unreachable!("Invalid variant for BooruProtocol: {}", inner),
         };
     }
@@ -4919,6 +4928,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::booru_models::BooruProtocol {
             Self::WallhavenV1 => 3.into_dart(),
             Self::AnimePicturesV3 => 4.into_dart(),
             Self::Zerochan => 5.into_dart(),
+            Self::Sankaku => 6.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -6374,6 +6384,7 @@ impl SseEncode for crate::api::booru_models::BooruProtocol {
                 crate::api::booru_models::BooruProtocol::WallhavenV1 => 3,
                 crate::api::booru_models::BooruProtocol::AnimePicturesV3 => 4,
                 crate::api::booru_models::BooruProtocol::Zerochan => 5,
+                crate::api::booru_models::BooruProtocol::Sankaku => 6,
                 _ => {
                     unimplemented!("");
                 }

@@ -54,6 +54,7 @@ pub fn capabilities(source: &SourceDefinition) -> DiscoveryCapabilities {
         ProtocolFamily::AnimePictures => {}
         // Each suggestion request counts against the site's rate limit.
         ProtocolFamily::Zerochan => caps.autocomplete_min_chars = 2,
+        ProtocolFamily::Sankaku => caps.autocomplete_min_chars = 2,
     }
     caps
 }

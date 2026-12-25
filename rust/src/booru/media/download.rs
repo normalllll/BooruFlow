@@ -72,47 +72,20 @@ pub(crate) async fn replace_file(
     Ok(())
 }
 
+/// The rest of a file whose first bytes are already here, provided it is still
+/// the file `validator` names.
+#[derive(Clone, Copy)]
+pub(crate) struct Range<'a> {
+    pub offset: u64,
+    pub validator: &'a str,
+}
+
 pub(crate) async fn open_prepared(
     runtime: &NetworkRuntime,
     source: &SourceDefinition,
     prepared: &PreparedDownload,
-) -> BooruResult<reqwest::Response> {
-    open_prepared_inner(runtime, source, prepared, true, None, None).await
-}
-
-pub(crate) async fn open_prepared_unthrottled(
-    runtime: &NetworkRuntime,
-    source: &SourceDefinition,
-    prepared: &PreparedDownload,
-) -> BooruResult<reqwest::Response> {
-    open_prepared_inner(runtime, source, prepared, false, None, None).await
-}
-
-pub(crate) async fn open_prepared_resume(
-    runtime: &NetworkRuntime,
-    source: &SourceDefinition,
-    prepared: &PreparedDownload,
-    range: &str,
-    validator: &str,
-) -> BooruResult<reqwest::Response> {
-    open_prepared_inner(
-        runtime,
-        source,
-        prepared,
-        true,
-        Some(range),
-        Some(validator),
-    )
-    .await
-}
-
-async fn open_prepared_inner(
-    runtime: &NetworkRuntime,
-    source: &SourceDefinition,
-    prepared: &PreparedDownload,
     throttle: bool,
-    range: Option<&str>,
-    validator: Option<&str>,
+    range: Option<Range<'_>>,
 ) -> BooruResult<reqwest::Response> {
     let url = reqwest::Url::parse(&prepared.url)
         .map_err(|_| BooruError::invalid_request(Some(source.id)))?;
@@ -128,14 +101,7 @@ async fn open_prepared_inner(
         })
         .map(|header| (header.name.clone(), header.value.clone()))
         .collect();
-    if let Some(range) = range {
-        spec.headers.push(("range".into(), range.into()));
-        spec.headers
-            .push(("accept-encoding".into(), "identity".into()));
-    }
-    if let Some(validator) = validator {
-        spec.headers.push(("if-range".into(), validator.into()));
-    }
+    spec.headers.extend(range_headers(range));
     spec.allow_protected_headers = true;
     if source.id != "anime_pictures" || prepared.variant != MediaVariantKind::Original {
         return open_media(runtime, source, spec, throttle).await;
@@ -179,19 +145,20 @@ async fn open_prepared_inner(
     redirected
         .headers
         .push(("cookie".to_owned(), redirect_cookie));
-    if let Some(range) = range {
-        redirected.headers.push(("range".into(), range.into()));
-        redirected
-            .headers
-            .push(("accept-encoding".into(), "identity".into()));
-    }
-    if let Some(validator) = validator {
-        redirected
-            .headers
-            .push(("if-range".into(), validator.into()));
-    }
+    redirected.headers.extend(range_headers(range));
     redirected.allow_protected_headers = true;
     open_media(runtime, source, redirected, throttle).await
+}
+
+fn range_headers(range: Option<Range<'_>>) -> Vec<(String, String)> {
+    let Some(Range { offset, validator }) = range else {
+        return Vec::new();
+    };
+    vec![
+        ("range".into(), format!("bytes={offset}-")),
+        ("accept-encoding".into(), "identity".into()),
+        ("if-range".into(), validator.into()),
+    ]
 }
 
 async fn open_media(

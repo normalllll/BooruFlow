@@ -12,19 +12,20 @@ use crate::booru::adapters::anime_pictures::AnimePicturesAdapter;
 use crate::booru::adapters::danbooru::DanbooruAdapter;
 use crate::booru::adapters::gelbooru::GelbooruAdapter;
 use crate::booru::adapters::moebooru::MoebooruAdapter;
+use crate::booru::adapters::sankaku::SankakuAdapter;
 use crate::booru::adapters::wallhaven::WallhavenAdapter;
 use crate::booru::adapters::zerochan::ZerochanAdapter;
 use crate::booru::auth::credential::auth_schema;
 use crate::booru::auth::SessionStore;
 use crate::booru::error::{BooruError, BooruErrorCode, BooruResult};
-use crate::booru::media::download::open_prepared_unthrottled;
 use crate::booru::media::download_control::{cancelled, DownloadControl};
 use crate::booru::media::request::prepared_download;
 use crate::booru::media::transcode::avif_to_png;
-use crate::booru::model::{MediaVariant, PostId, SearchQuery};
+use crate::booru::media::transport::{canonical_url, MediaTransport, SignedAddresses};
+use crate::booru::model::{MediaVariant, Post, PostId, SearchQuery};
 use crate::booru::network::NetworkRuntime;
 use crate::booru::registry::SourceRegistry;
-use crate::booru::source::{builtin_sources, ProtocolFamily};
+use crate::booru::source::{builtin_sources, ProtocolFamily, SourceDefinition};
 use crate::booru::web_challenge::{self, ChallengeCoordinator};
 use crate::frb_generated::StreamSink;
 use futures_util::StreamExt;
@@ -40,6 +41,7 @@ pub struct BooruEngine {
     runtime: Arc<NetworkRuntime>,
     challenges: Arc<ChallengeCoordinator>,
     challenge_generation: u64,
+    addresses: SignedAddresses,
     active_downloads: Mutex<BTreeMap<String, Arc<DownloadControl>>>,
 }
 
@@ -62,6 +64,7 @@ impl BooruEngine {
                         Arc::new(AnimePicturesAdapter::new(definition))
                     }
                     ProtocolFamily::Zerochan => Arc::new(ZerochanAdapter::new(definition)),
+                    ProtocolFamily::Sankaku => Arc::new(SankakuAdapter::new(definition)),
                 }
             })
             .collect();
@@ -71,6 +74,7 @@ impl BooruEngine {
             runtime,
             challenges,
             challenge_generation,
+            addresses: SignedAddresses::default(),
             active_downloads: Mutex::new(BTreeMap::new()),
         })
     }
@@ -323,7 +327,7 @@ impl BooruEngine {
         };
         let page = adapter.search(&self.context(), query).await?;
         Ok(PostPage {
-            items: page.items.into_iter().map(|post| post.into_api()).collect(),
+            items: self.publish_all(adapter.definition(), page.items),
             next_cursor: page.next_cursor,
             exhausted: page.exhausted,
         })
@@ -334,7 +338,7 @@ impl BooruEngine {
         adapter
             .get_post(&self.context(), &PostId(post_id))
             .await
-            .map(|post| post.into_api())
+            .map(|post| self.publish(adapter.definition(), post))
     }
 
     pub async fn autocomplete(
@@ -388,7 +392,7 @@ impl BooruEngine {
         let mut page = adapter.feed(&self.context(), request).await?;
         page.items.retain(|post| ratings.contains(&post.rating));
         Ok(PostPage {
-            items: page.items.into_iter().map(|post| post.into_api()).collect(),
+            items: self.publish_all(adapter.definition(), page.items),
             next_cursor: page.next_cursor,
             exhausted: page.exhausted,
         })
@@ -418,12 +422,10 @@ impl BooruEngine {
         if !adapter.definition().capabilities.supports_related_posts {
             return Err(unsupported(&source_id));
         }
-        Ok(adapter
+        let posts = adapter
             .related_posts(&self.context(), &PostId(post_id))
-            .await?
-            .into_iter()
-            .map(|post| post.into_api())
-            .collect())
+            .await?;
+        Ok(self.publish_all(adapter.definition(), posts))
     }
 
     // Sync reads let the settings list show account status from its first frame.
@@ -505,6 +507,7 @@ impl BooruEngine {
         let adapter = self.registry.get(&source_id)?;
         let url =
             reqwest::Url::parse(&url).map_err(|_| BooruError::invalid_request(Some(&source_id)))?;
+        let url = canonical_url(adapter.definition(), &url);
         let _ = self.runtime.prepared_headers(adapter.definition(), &url)?;
         let headers = Vec::new();
         let auth_revision = self.sessions.revision(&source_id);
@@ -530,9 +533,10 @@ impl BooruEngine {
         variant: MediaVariantKind,
     ) -> BooruResult<PreparedDownload> {
         let adapter = self.registry.get(&source_id)?;
-        let prepared = adapter
+        let mut prepared = adapter
             .prepare_media(&self.context(), &PostId(post_id.clone()), variant)
             .await?;
+        self.publish_media(adapter.definition(), &mut prepared.media);
         let mut prepared = prepared_download(&source_id, &post_id, variant, prepared)?;
         prepared.headers.clear();
         Ok(prepared)
@@ -563,7 +567,10 @@ impl BooruEngine {
 
     /// Resolve credentials only for the native video decoder. Image requests keep
     /// their headers private in Rust. Callers must not log or persist this result.
-    pub fn prepare_video_request(&self, mut request: MediaRequest) -> BooruResult<MediaRequest> {
+    pub async fn prepare_video_request(
+        &self,
+        mut request: MediaRequest,
+    ) -> BooruResult<MediaRequest> {
         let adapter = self.registry.get(&request.source_id)?;
         if request.auth_revision != self.sessions.revision(&request.source_id)
             || request.route_revision != self.runtime.route_revision()
@@ -574,6 +581,11 @@ impl BooruEngine {
                 "booru.error.cancelled",
             ));
         }
+        // The decoder opens the address itself, so it needs the signed one.
+        request.url = self
+            .transport(&self.context(), adapter.as_ref())
+            .address(&request.post_id, &request.url, None)
+            .await?;
         let url = reqwest::Url::parse(&request.url)
             .map_err(|_| BooruError::invalid_request(Some(&request.source_id)))?;
         // Discard supplied headers; a serialized request cannot replay old or
@@ -616,11 +628,9 @@ impl BooruEngine {
             filename: "media.bin".to_owned(),
             original_filename: None,
         };
-        let Some(response) = until_cancelled(
-            cancel,
-            open_prepared_unthrottled(&self.runtime, adapter.definition(), &prepared),
-        )
-        .await
+        let context = self.context();
+        let transport = self.transport(&context, adapter.as_ref());
+        let Some(response) = until_cancelled(cancel, transport.open(&prepared, false, None)).await
         else {
             return Ok(());
         };
@@ -820,7 +830,7 @@ impl BooruEngine {
             let adapter = self.registry.get(&request.source_id)?;
             let context = self.context();
             let post_id = PostId(request.post_id.clone());
-            let prepared_media = loop {
+            let mut prepared_media = loop {
                 if control.is_paused() {
                     on_event(DownloadEvent::Paused)?;
                     control.running().await?;
@@ -833,6 +843,7 @@ impl BooruEngine {
                     result = adapter.prepare_media(&context, &post_id, request.variant) => break result?,
                 }
             };
+            self.publish_media(adapter.definition(), &mut prepared_media.media);
             let prepared = prepared_download(
                 &request.source_id,
                 &request.post_id,
@@ -843,7 +854,7 @@ impl BooruEngine {
                 .join(&request.source_id)
                 .join(&prepared.filename);
             let completed_path = crate::booru::media::resumable_download::download(
-                &self.runtime, adapter.definition(), &prepared, &destination, &control, &mut on_event,
+                &self.transport(&context, adapter.as_ref()), &prepared, &destination, &control, &mut on_event,
             ).await?;
             let completed_path = if request.variant == MediaVariantKind::Original
                 && completed_path
@@ -1006,6 +1017,35 @@ impl BooruEngine {
         RequestContext {
             runtime: self.runtime.clone(),
         }
+    }
+
+    fn transport<'a>(
+        &'a self,
+        context: &'a RequestContext,
+        adapter: &'a dyn BooruAdapter,
+    ) -> MediaTransport<'a> {
+        MediaTransport {
+            context,
+            adapter,
+            addresses: &self.addresses,
+        }
+    }
+
+    /// Posts leave the engine with canonical media addresses only.
+    fn publish(&self, source: &SourceDefinition, mut post: Post) -> BooruPost {
+        self.addresses.publish(source, &mut post.media);
+        post.into_api()
+    }
+
+    fn publish_all(&self, source: &SourceDefinition, posts: Vec<Post>) -> Vec<BooruPost> {
+        posts
+            .into_iter()
+            .map(|post| self.publish(source, post))
+            .collect()
+    }
+
+    fn publish_media(&self, source: &SourceDefinition, media: &mut MediaVariant) {
+        self.addresses.publish(source, std::slice::from_mut(media));
     }
 }
 
@@ -1337,6 +1377,153 @@ mod tests {
     }
 
     #[tokio::test]
+    #[ignore = "requests public Sankaku Complex posts and saves one original to a temporary directory"]
+    async fn live_sankaku_media_outlives_its_signatures() {
+        use std::time::{Duration, Instant};
+        let engine = engine();
+        let id = || "sankaku".to_owned();
+        let search = |text: &str, cursor| SearchRequest {
+            source_id: id(),
+            query_text: text.into(),
+            sort: SortOrder::Latest,
+            ratings: vec![ContentRating::General],
+            page_size: 20,
+            cursor,
+        };
+
+        // Refused for its tags, not for its rate: the next search still runs.
+        let refused = engine
+            .search(search("1girl solo smile dress hat", None))
+            .await
+            .unwrap_err();
+        assert_eq!(refused.user_message_key, "booru.error.tagLimitReached");
+        let first = engine.search(search("landscape", None)).await.unwrap();
+        let second = engine
+            .search(search("landscape", first.next_cursor.clone()))
+            .await
+            .unwrap();
+        let posts = first.items.iter().chain(&second.items).collect::<Vec<_>>();
+        println!("posts={} next={:?}", posts.len(), second.next_cursor);
+        let distinct = posts
+            .iter()
+            .map(|post| &post.post_id)
+            .collect::<BTreeSet<_>>();
+        assert_eq!(distinct.len(), posts.len());
+        assert!(posts
+            .iter()
+            .all(|post| post.rating == ContentRating::General));
+        assert!(posts
+            .iter()
+            .flat_map(|post| &post.media)
+            .all(|media| !media.url.contains('?')));
+
+        let post = posts
+            .iter()
+            .filter(|post| post.original_file_extension.as_deref() != Some("mp4"))
+            .min_by_key(|post| {
+                post.original_file_size_decimal
+                    .as_deref()
+                    .and_then(|size| size.parse::<u64>().ok())
+                    .unwrap_or(u64::MAX)
+            })
+            .unwrap();
+        let detail = engine.get_post(id(), post.post_id.clone()).await.unwrap();
+        println!("tags list={} detail={}", post.tags.len(), detail.tags.len());
+        assert_eq!(detail.media.len(), post.media.len());
+        assert!(detail.tags.len() >= post.tags.len());
+
+        let adapter = engine.registry.get("sankaku").unwrap();
+        let context = engine.context();
+        let transport = engine.transport(&context, adapter.as_ref());
+        for media in &detail.media {
+            let prepared = prepared_download(
+                "sankaku",
+                &detail.post_id,
+                media.kind,
+                PreparedMedia {
+                    media: media_from_post(&detail, media.kind).unwrap(),
+                    headers: Vec::new(),
+                },
+            )
+            .unwrap();
+            let known = transport
+                .address(&detail.post_id, &media.url, None)
+                .await
+                .unwrap();
+            let query = |end: i64| format!("{}?e={end}&expires={end}&m=x&token=y", media.url);
+            // Expired by its own date, refused by the site, and never seen.
+            for (case, signed) in [
+                ("known", Some(known.clone())),
+                ("expired", Some(query(1))),
+                ("refused", Some(query(4_000_000_000))),
+            ] {
+                if let Some(signed) = signed {
+                    engine.addresses.replace(&media.url, &signed);
+                }
+                let started = Instant::now();
+                let response = transport.open(&prepared, false, None).await.unwrap();
+                println!(
+                    "{:?} {case}: {} {:?} in {:?}",
+                    media.kind,
+                    response.status(),
+                    response.headers().get("content-type"),
+                    started.elapsed()
+                );
+                assert!(response.status().is_success());
+            }
+        }
+
+        let directory = tempfile::tempdir().unwrap();
+        // What a restart leaves of a download: IDs and a canonical address.
+        let restarted = self::engine();
+        let original = detail
+            .media
+            .iter()
+            .find(|media| media.kind == MediaVariantKind::Original)
+            .unwrap();
+        let request = restarted
+            .prepare_media_url(
+                id(),
+                detail.post_id.clone(),
+                original.kind,
+                original.url.clone(),
+                true,
+            )
+            .unwrap();
+        assert!(!request.cache_key.contains('?') && !request.url.contains('?'));
+        let video = restarted.prepare_video_request(request).await.unwrap();
+        assert!(video.url.contains("?e="));
+        let mut saved = None;
+        tokio::time::timeout(
+            Duration::from_secs(40),
+            restarted.download_to_file(
+                DownloadRequest {
+                    source_id: id(),
+                    post_id: detail.post_id.clone(),
+                    variant: MediaVariantKind::Original,
+                    download_root: directory.path().to_string_lossy().into_owned(),
+                    ugoira_export: None,
+                },
+                |event| {
+                    if let DownloadEvent::Done { path } = event {
+                        saved = Some(path);
+                    }
+                    Ok(())
+                },
+            ),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        // The transfer itself checks the length and the MD5 of the post.
+        assert!(detail.original_checksum.is_some());
+        println!("saved {}", saved.unwrap());
+
+        let suggestions = engine.autocomplete(id(), "landsc".into()).await.unwrap();
+        assert!(suggestions.iter().any(|tag| tag.value == "landscape"));
+    }
+
+    #[tokio::test]
     #[ignore = "manual live sort acceptance; set BOORUFLOW_LIVE_SOURCE to limit it"]
     async fn live_sort_orders() {
         let engine = engine();
@@ -1549,7 +1736,8 @@ mod tests {
                 "gelbooru",
                 "wallhaven",
                 "anime_pictures",
-                "zerochan"
+                "zerochan",
+                "sankaku"
             ]
         );
     }
@@ -1586,8 +1774,8 @@ mod tests {
         assert_eq!(error.code, BooruErrorCode::UnsupportedCapability);
     }
 
-    #[test]
-    fn video_request_resolves_current_headers_without_exposing_them_to_images() {
+    #[tokio::test]
+    async fn video_request_resolves_current_headers_without_exposing_them_to_images() {
         let engine = engine();
         let mut request = engine
             .prepare_media_url(
@@ -1603,7 +1791,7 @@ mod tests {
             name: "authorization".into(),
             value: "forged-value".into(),
         });
-        let video = engine.prepare_video_request(request.clone()).unwrap();
+        let video = engine.prepare_video_request(request.clone()).await.unwrap();
         assert!(!video.allow_disk_cache);
         assert!(video
             .headers
@@ -1614,6 +1802,7 @@ mod tests {
         assert_eq!(
             engine
                 .prepare_video_request(request.clone())
+                .await
                 .err()
                 .unwrap()
                 .code,
@@ -1624,6 +1813,7 @@ mod tests {
         assert_eq!(
             engine
                 .prepare_video_request(request.clone())
+                .await
                 .err()
                 .unwrap()
                 .code,
@@ -1631,11 +1821,11 @@ mod tests {
         );
         request.route_revision = engine.runtime.route_revision();
         request.url = "https://not-a-source.invalid/video.mp4".into();
-        assert!(engine.prepare_video_request(request).is_err());
+        assert!(engine.prepare_video_request(request).await.is_err());
     }
 
-    #[test]
-    fn video_request_uses_current_cookie_and_rejects_a_replaced_session() {
+    #[tokio::test]
+    async fn video_request_uses_current_cookie_and_rejects_a_replaced_session() {
         let engine = engine();
         let set_cookie = |value: &str| {
             engine
@@ -1665,7 +1855,7 @@ mod tests {
             )
             .unwrap();
         assert!(request.headers.is_empty());
-        let first = engine.prepare_video_request(request.clone()).unwrap();
+        let first = engine.prepare_video_request(request.clone()).await.unwrap();
         assert!(first
             .headers
             .iter()
@@ -1676,7 +1866,7 @@ mod tests {
             .any(|h| h.name == "referer" && h.value == "https://anime-pictures.net/"));
         set_cookie("second");
         assert!(matches!(
-            engine.prepare_video_request(request),
+            engine.prepare_video_request(request).await,
             Err(BooruError {
                 code: BooruErrorCode::Cancelled,
                 ..

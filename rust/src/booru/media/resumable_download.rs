@@ -1,12 +1,12 @@
 use super::download::{
-    destination_for_content_type, io_error, open_prepared, open_prepared_resume, part_path,
-    progress, replace_file, validation_error,
+    destination_for_content_type, io_error, part_path, progress, replace_file, validation_error,
+    Range,
 };
 use super::download_control::{cancelled, DownloadControl};
+use super::transport::MediaTransport;
 use super::validation::{validate_download_content_type, StreamingChecksum};
 use crate::api::booru_download::{DownloadEvent, PreparedDownload};
 use crate::booru::error::{BooruError, BooruResult};
-use crate::booru::network::NetworkRuntime;
 use crate::booru::source::SourceDefinition;
 use futures_util::StreamExt;
 use reqwest::{
@@ -24,8 +24,7 @@ struct Partial {
 }
 
 pub(crate) async fn download<F>(
-    runtime: &NetworkRuntime,
-    source: &SourceDefinition,
+    transport: &MediaTransport<'_>,
     prepared: &PreparedDownload,
     destination: &Path,
     control: &DownloadControl,
@@ -35,25 +34,17 @@ where
     F: FnMut(DownloadEvent) -> BooruResult<()>,
 {
     download_with(
-        source,
+        transport.source(),
         prepared,
         destination,
         control,
         on_event,
         |resume| async move {
-            match resume {
-                Some((offset, validator)) => {
-                    open_prepared_resume(
-                        runtime,
-                        source,
-                        prepared,
-                        &format!("bytes={offset}-"),
-                        &validator,
-                    )
-                    .await
-                }
-                None => open_prepared(runtime, source, prepared).await,
-            }
+            let range = resume.as_ref().map(|(offset, validator)| Range {
+                offset: *offset,
+                validator,
+            });
+            transport.open(prepared, true, range).await
         },
     )
     .await

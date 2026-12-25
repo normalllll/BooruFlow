@@ -49,6 +49,29 @@ void main() {
     );
   });
 
+  test('a search with too many tags and a members-only post are explained', () {
+    BooruError error(BooruErrorCode code, String key) => BooruError(
+      code: code,
+      sourceId: 'sankaku',
+      userMessageKey: key,
+      diagnosticId: 'explained',
+    );
+    expect(
+      describeBooruError(
+        error(BooruErrorCode.invalidRequest, 'booru.error.tagLimitReached'),
+        includeDiagnostics: false,
+      ),
+      t.booruError.tagLimitReached,
+    );
+    expect(
+      describeBooruError(
+        error(BooruErrorCode.permissionDenied, 'booru.error.membersOnly'),
+        includeDiagnostics: false,
+      ),
+      t.booruError.membersOnly,
+    );
+  });
+
   test(
     'native window failure exposes its cause without a runtime install hint',
     () {

@@ -22,6 +22,8 @@ booruError:
   authenticationRejected: 画像ソースがアカウント認証情報を拒否しました。
   permissionDenied: 画像ソースがこのリソースへのアクセスを拒否しました。
   anonymousAccessRefused: "画像ソースがアカウントなしのアクセスを拒否しました。時間をおいて再試行してください。"
+  tagLimitReached: "この画像ソースでは一度に検索できるタグ数に上限があります。タグを減らしてください。"
+  membersOnly: "この投稿は画像ソースの会員のみ閲覧できます。"
   rateLimited: "画像ソースが一時的にリクエストを制限しています。しばらくお待ちください。"
   challengeRequired: "画像ソースでブラウザによる確認が必要です。ブラウザで開いて確認を完了するか、別の画像ソースを選択してください。"
   routeUnavailable: "このドメインのルートがありません。ネットワーク設定で更新してください。システム DNS には切り替えません。"

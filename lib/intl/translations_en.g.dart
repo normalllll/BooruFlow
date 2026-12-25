@@ -191,6 +191,13 @@ class Translations$booruError$en {
   String get anonymousAccessRefused =>
       'The source refused access without an account. Try again later.';
 
+  /// en: 'This source limits how many tags one search can use. Remove some and try again.'
+  String get tagLimitReached =>
+      'This source limits how many tags one search can use. Remove some and try again.';
+
+  /// en: 'Only members of this source can view this post.'
+  String get membersOnly => 'Only members of this source can view this post.';
+
   /// en: 'The source is limiting requests. Access will resume shortly.'
   String get rateLimited =>
       'The source is limiting requests. Access will resume shortly.';
@@ -2674,6 +2681,9 @@ extension on Translations {
             'The source denied access to this resource.',
           'booruError.anonymousAccessRefused' =>
             'The source refused access without an account. Try again later.',
+          'booruError.tagLimitReached' => 'This source limits how many tags one search can use. Remove some and try again.',
+          'booruError.membersOnly' =>
+            'Only members of this source can view this post.',
           'booruError.rateLimited' =>
             'The source is limiting requests. Access will resume shortly.',
           'booruError.challengeRequired' => 'The source requires browser verification. Try opening it in a browser to complete verification, or choose another source.',
@@ -3351,11 +3361,11 @@ extension on Translations {
           'frost.releaseToRefresh' => 'Release to refresh',
           'frost.refreshing' => 'Refreshing',
           'frost.refreshComplete' => 'Refresh complete',
-          'frost.refreshFailed' => 'Refresh failed',
-          'frost.previous' => 'Previous',
           _ => null,
         } ??
         switch (path) {
+          'frost.refreshFailed' => 'Refresh failed',
+          'frost.previous' => 'Previous',
           'frost.next' => 'Next',
           'frost.back' => 'Back',
           'frost.more' => 'More',

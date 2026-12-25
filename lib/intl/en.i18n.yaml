@@ -22,6 +22,8 @@ booruError:
   authenticationRejected: The source rejected the account credentials.
   permissionDenied: The source denied access to this resource.
   anonymousAccessRefused: "The source refused access without an account. Try again later."
+  tagLimitReached: "This source limits how many tags one search can use. Remove some and try again."
+  membersOnly: "Only members of this source can view this post."
   rateLimited: "The source is limiting requests. Access will resume shortly."
   challengeRequired: "The source requires browser verification. Try opening it in a browser to complete verification, or choose another source."
   routeUnavailable: "No route is available for this domain. Refresh routes in Network settings; system DNS fallback is disabled."

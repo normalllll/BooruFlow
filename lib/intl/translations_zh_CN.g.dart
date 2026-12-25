@@ -189,6 +189,10 @@ class Translations$booruError$zh_CN extends Translations$booruError$en {
   @override
   String get anonymousAccessRefused => '图源拒绝了未登录的访问，请稍后重试。';
   @override
+  String get tagLimitReached => '标签数量超过图源的搜索上限，请减少后重试。';
+  @override
+  String get membersOnly => '此作品仅图源会员可见。';
+  @override
   String get rateLimited => '图源暂时限制了请求，稍后会自动恢复。';
   @override
   String get challengeRequired => '图源要求浏览器验证。可尝试在浏览器中打开图源完成验证，或选择其他图源。';
@@ -2026,6 +2030,8 @@ extension on TranslationsZhCn {
           'booruError.authenticationRejected' => '图源拒绝了账号凭据。',
           'booruError.permissionDenied' => '图源拒绝访问此资源。',
           'booruError.anonymousAccessRefused' => '图源拒绝了未登录的访问，请稍后重试。',
+          'booruError.tagLimitReached' => '标签数量超过图源的搜索上限，请减少后重试。',
+          'booruError.membersOnly' => '此作品仅图源会员可见。',
           'booruError.rateLimited' => '图源暂时限制了请求，稍后会自动恢复。',
           'booruError.challengeRequired' =>
             '图源要求浏览器验证。可尝试在浏览器中打开图源完成验证，或选择其他图源。',
@@ -2637,11 +2643,11 @@ extension on TranslationsZhCn {
           'frost.releaseToRefresh' => '松开刷新',
           'frost.refreshing' => '正在刷新',
           'frost.refreshComplete' => '刷新完成',
-          'frost.refreshFailed' => '刷新失败',
-          'frost.previous' => '上一个',
           _ => null,
         } ??
         switch (path) {
+          'frost.refreshFailed' => '刷新失败',
+          'frost.previous' => '上一个',
           'frost.next' => '下一个',
           'frost.back' => '返回',
           'frost.more' => '更多',

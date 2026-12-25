@@ -1,6 +1,8 @@
 use crate::api::booru_models::{ContentRating, FeedKind, FeedRequest, SearchRequest};
 use crate::booru::adapters::common::with_sort_tag;
-use crate::booru::adapters::{anime_pictures, danbooru, gelbooru, moebooru, wallhaven, zerochan};
+use crate::booru::adapters::{
+    anime_pictures, danbooru, gelbooru, moebooru, sankaku, wallhaven, zerochan,
+};
 use crate::booru::discovery::{
     parse_date, period, scale, validate_feed, validate_search_sort, wallhaven_purity_bits,
 };
@@ -93,6 +95,14 @@ pub fn search_url(source: &SourceDefinition, request: &SearchRequest) -> BooruRe
             if !tags.is_empty() {
                 url.query_pairs_mut()
                     .append_pair("s", zerochan::sort_parameter(request.sort)?);
+            }
+            url
+        }
+        ProtocolFamily::Sankaku => {
+            let mut url = website(source, "/")?;
+            let tags = sankaku::query_tags(query, request.sort, &request.ratings)?;
+            if !tags.is_empty() {
+                url.query_pairs_mut().append_pair("tags", &tags);
             }
             url
         }
@@ -235,9 +245,10 @@ mod tests {
                 })
                 .collect::<Vec<_>>()
                 .join(" "),
-            ProtocolFamily::Gelbooru | ProtocolFamily::Danbooru | ProtocolFamily::Moebooru => {
-                params["tags"].clone()
-            }
+            ProtocolFamily::Gelbooru
+            | ProtocolFamily::Danbooru
+            | ProtocolFamily::Moebooru
+            | ProtocolFamily::Sankaku => params["tags"].clone(),
         }
     }
     fn parts(raw: &str) -> (String, BTreeMap<String, String>) {
@@ -394,6 +405,10 @@ mod tests {
             "tag_num"
         );
         assert!(!link("anime_pictures", SortOrder::Latest).contains_key("order_by"));
+        assert_eq!(
+            link("sankaku", SortOrder::Hot)["tags"],
+            "sky 色彩 #blue & score:>10 order:popularity"
+        );
         assert_eq!(link("zerochan", SortOrder::Latest)["s"], "id");
         assert_eq!(link("zerochan", SortOrder::Favorites)["s"], "fav");
         let mut request = search("zerochan");

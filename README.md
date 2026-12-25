@@ -14,14 +14,14 @@ Search, browse, and download artwork from Danbooru, Gelbooru, Yande.re, and othe
 
 - **Adaptive interface:** Compact navigation on phones, an expandable sidebar on wider screens, and layouts for touch and pointer input.
 - **Desktop window integration:** App content shares the title region on Windows and Linux. macOS keeps its native traffic lights above app navigation; Linux window controls follow the desktop's button layout and icon theme where available.
-- **Multiple sources:** Yande.re, Konachan.net, Konachan.com, Danbooru, AIBooru, Gelbooru, Wallhaven, Anime-Pictures, and Zerochan.
+- **Multiple sources:** Yande.re, Konachan.net, Konachan.com, Danbooru, AIBooru, Gelbooru, Wallhaven, Anime-Pictures, Zerochan, and Sankaku Complex.
 - **Search and discovery:** Tag search, rating filters, waterfall browsing, and popular posts where supported.
 - **Media viewing:** Explore images, videos, tags, attribution, metadata, and related posts, with fullscreen zooming, panning, and pull-down dismissal.
 - **Download management:** Group batch downloads, inspect individual tasks, track progress, pause and resume transfers, retry failures, and organize files by source.
 - **Accounts and networking:** Separate accounts for each source, shared proxy settings, connection diagnostics, and web verification on supported platforms.
 - **Personalization:** Themes, background effects, layout settings, tag translations, and English, Simplified Chinese, Traditional Chinese, and Japanese interfaces.
 
-Source features and account requirements vary by site. Zerochan needs no account: the app identifies itself to Zerochan with a random identifier kept for this installation and sent to no other site. Zerochan publishes no content ratings, so its posts are shown only when no rating filter is selected. Keep the app running while downloading; transfers may pause if the system suspends or terminates it.
+Source features and account requirements vary by site. Zerochan needs no account: the app identifies itself to Zerochan with a random identifier kept for this installation and sent to no other site. Zerochan publishes no content ratings, so its posts are shown only when no rating filter is selected. Sankaku Complex is browsed without an account: posts it shows only to members are left out, and a search can hold up to four tags. Keep the app running while downloading; transfers may pause if the system suspends or terminates it.
 
 ## Download and install
 

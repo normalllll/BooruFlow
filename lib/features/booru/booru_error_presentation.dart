@@ -42,6 +42,10 @@ String describeBooruError(Object? error, {bool includeDiagnostics = true}) {
             when booruError.userMessageKey ==
                 'booru.error.anonymousAccessRefused' =>
           t.booruError.anonymousAccessRefused,
+        _ when booruError.userMessageKey == 'booru.error.tagLimitReached' =>
+          t.booruError.tagLimitReached,
+        _ when booruError.userMessageKey == 'booru.error.membersOnly' =>
+          t.booruError.membersOnly,
         BooruErrorCode.invalidRequest => t.booruError.invalidRequest,
         BooruErrorCode.unsupportedCapability =>
           t.booruError.unsupportedCapability,

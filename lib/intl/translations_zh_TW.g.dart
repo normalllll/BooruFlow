@@ -189,6 +189,10 @@ class Translations$booruError$zh_TW extends Translations$booruError$en {
   @override
   String get anonymousAccessRefused => '圖源拒絕了未登入的存取，請稍後再試。';
   @override
+  String get tagLimitReached => '標籤數量超過圖源的搜尋上限，請減少後再試。';
+  @override
+  String get membersOnly => '此作品僅限圖源會員檢視。';
+  @override
   String get rateLimited => '圖源暫時限制了請求，稍後會自動恢復。';
   @override
   String get challengeRequired => '圖源要求瀏覽器驗證。可嘗試在瀏覽器中開啟圖源完成驗證，或選擇其他圖源。';
@@ -2025,6 +2029,8 @@ extension on TranslationsZhTw {
           'booruError.authenticationRejected' => '圖源拒絕了帳號憑證。',
           'booruError.permissionDenied' => '圖源拒絕存取此資源。',
           'booruError.anonymousAccessRefused' => '圖源拒絕了未登入的存取，請稍後再試。',
+          'booruError.tagLimitReached' => '標籤數量超過圖源的搜尋上限，請減少後再試。',
+          'booruError.membersOnly' => '此作品僅限圖源會員檢視。',
           'booruError.rateLimited' => '圖源暫時限制了請求，稍後會自動恢復。',
           'booruError.challengeRequired' =>
             '圖源要求瀏覽器驗證。可嘗試在瀏覽器中開啟圖源完成驗證，或選擇其他圖源。',
@@ -2636,11 +2642,11 @@ extension on TranslationsZhTw {
           'frost.releaseToRefresh' => '放開以重新整理',
           'frost.refreshing' => '重新整理中',
           'frost.refreshComplete' => '重新整理完成',
-          'frost.refreshFailed' => '重新整理失敗',
-          'frost.previous' => '上一個',
           _ => null,
         } ??
         switch (path) {
+          'frost.refreshFailed' => '重新整理失敗',
+          'frost.previous' => '上一個',
           'frost.next' => '下一個',
           'frost.back' => '返回',
           'frost.more' => '更多',

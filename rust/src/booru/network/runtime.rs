@@ -1,8 +1,9 @@
 use crate::api::booru_auth::AuthState;
 use crate::api::booru_models::{BooruEngineConfig, HttpHeader, NetworkFallbackMode};
-use crate::booru::adapters::zerochan;
+use crate::booru::adapters::{sankaku, zerochan};
 use crate::booru::auth::SessionStore;
 use crate::booru::error::{BooruError, BooruErrorCode, BooruResult, RecoveryAction};
+use crate::booru::media::transport::{expired_error, is_expired_redirect};
 use crate::booru::network::challenge::looks_like_challenge;
 use crate::booru::network::rate_limit::RateLimiter;
 use crate::booru::network::route_cache::RouteCache;
@@ -97,6 +98,33 @@ impl NetworkRuntime {
                 values.insert(source, until);
             }
         }
+    }
+
+    /// The error of an HTTP 429 answer. The source is left alone for a while
+    /// only if the answer is about the rate of requests, not about what the
+    /// request asked for.
+    async fn too_many_requests(
+        &self,
+        source: &SourceDefinition,
+        response: reqwest::Response,
+        retry_after: Option<u32>,
+    ) -> BooruError {
+        let seconds = retry_after.unwrap_or(60);
+        let body = response.bytes().await.unwrap_or_default();
+        let error = refine_status(
+            source,
+            classify_status(
+                source.id,
+                StatusCode::TOO_MANY_REQUESTS,
+                Some(seconds),
+                self.sessions.is_configured(source.id),
+            ),
+            &body,
+        );
+        if error.code == BooruErrorCode::RateLimited {
+            self.defer_source(source.id, seconds);
+        }
+        error
     }
 
     pub fn new(
@@ -282,13 +310,9 @@ impl NetworkRuntime {
                         }
                         let retry_after = retry_after_seconds(&response_headers);
                         if status.as_u16() == 429 {
-                            self.defer_source(source.id, retry_after.unwrap_or(60));
-                            return Err(classify_status(
-                                source.id,
-                                status,
-                                Some(retry_after.unwrap_or(60)),
-                                self.sessions.is_configured(source.id),
-                            ));
+                            return Err(self
+                                .too_many_requests(source, response, retry_after)
+                                .await);
                         }
                         if matches!(status.as_u16(), 502 | 503)
                             && attempt < MAX_ATTEMPTS
@@ -469,14 +493,7 @@ impl NetworkRuntime {
                 let status = response.status();
                 let retry_after = retry_after_seconds(response.headers());
                 if status.as_u16() == 429 {
-                    let seconds = retry_after.unwrap_or(60);
-                    self.defer_source(source.id, seconds);
-                    return Err(classify_status(
-                        source.id,
-                        status,
-                        Some(seconds),
-                        self.sessions.is_configured(source.id),
-                    ));
+                    return Err(self.too_many_requests(source, response, retry_after).await);
                 }
                 if matches!(status.as_u16(), 502 | 503)
                     && attempt < MAX_ATTEMPTS
@@ -515,6 +532,9 @@ impl NetworkRuntime {
                             "booru.error.invalidRedirect",
                         )
                     })?;
+                    if is_expired_redirect(source, &url) {
+                        return Err(expired_error(source.id));
+                    }
                     validate_url(source, &url)?;
                     strip_redirect_sensitive_headers(&mut spec);
                     continue 'request;
@@ -878,6 +898,7 @@ fn classify_status(
             }
         }
         403 => BooruErrorCode::PermissionDenied,
+        408 => BooruErrorCode::Timeout,
         429 => BooruErrorCode::RateLimited,
         500..=599 => BooruErrorCode::SourceUnavailable,
         _ => BooruErrorCode::InvalidResponse,
@@ -886,6 +907,7 @@ fn classify_status(
         BooruErrorCode::AuthenticationRejected => "booru.error.authenticationRejected",
         BooruErrorCode::AuthenticationRequired => "booru.error.authenticationRequired",
         BooruErrorCode::PermissionDenied => "booru.error.permissionDenied",
+        BooruErrorCode::Timeout => "booru.error.timeout",
         BooruErrorCode::RateLimited => "booru.error.rateLimited",
         BooruErrorCode::SourceUnavailable => "booru.error.sourceUnavailable",
         _ => "booru.error.invalidResponse",
@@ -905,6 +927,7 @@ fn retries_unavailable(source: &SourceDefinition) -> bool {
 fn refine_status(source: &SourceDefinition, error: BooruError, body: &[u8]) -> BooruError {
     match source.family {
         ProtocolFamily::Zerochan => zerochan::refine_error(error, body),
+        ProtocolFamily::Sankaku => sankaku::refine_error(error, body),
         _ => error,
     }
 }
@@ -1383,6 +1406,13 @@ mod tests {
             .to_str()
             .unwrap()
             .contains(&id));
+    }
+
+    #[test]
+    fn a_query_the_source_gave_up_on_is_a_timeout() {
+        let error = classify_status("sankaku", StatusCode::REQUEST_TIMEOUT, None, false);
+        assert_eq!(error.code, BooruErrorCode::Timeout);
+        assert_eq!(error.user_message_key, "booru.error.timeout");
     }
 
     #[test]

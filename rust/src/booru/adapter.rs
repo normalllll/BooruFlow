@@ -50,14 +50,23 @@ pub trait BooruAdapter: Send + Sync {
         Err(self.unsupported())
     }
 
+    /// The files of a post, read from the source at the time of the call.
+    async fn post_media(
+        &self,
+        ctx: &RequestContext,
+        id: &PostId,
+    ) -> BooruResult<Vec<MediaVariant>> {
+        Ok(self.get_post(ctx, id).await?.media)
+    }
+
     async fn prepare_media(
         &self,
         ctx: &RequestContext,
         id: &PostId,
         variant: MediaVariantKind,
     ) -> BooruResult<PreparedMedia> {
-        let post = self.get_post(ctx, id).await?;
-        let media = select_media(&post.media, variant).ok_or_else(|| self.unsupported())?;
+        let media = self.post_media(ctx, id).await?;
+        let media = select_media(&media, variant).ok_or_else(|| self.unsupported())?;
         let url = reqwest::Url::parse(&media.url)
             .map_err(|_| BooruError::invalid_response(self.definition().id))?;
         let headers = ctx.runtime.prepared_headers(self.definition(), &url)?;
