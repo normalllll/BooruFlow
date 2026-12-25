@@ -142,9 +142,8 @@ void main() {
       ]);
       expect(postStageMedia(post), sample);
       expect(
-        postImageVariants(
-          post,
-        ).every((media) => postMediaKind(media) == MediaKind.image),
+        postImageVariants(post)
+            .every((media) => postMediaKind(media) == MediaKind.image),
         isTrue,
       );
       expect(post.originalMedia.extension_, ext);
@@ -164,6 +163,38 @@ void main() {
       expect(postImageVariants(post).first, preview);
     },
   );
+  group('a card shows the smallest picture known to be wide enough', () {
+    MediaVariant sized(MediaVariantKind kind, String ext, int? width) =>
+        MediaVariant(
+          kind: kind,
+          url: 'https://example.invalid/${kind.name}.$ext',
+          extension_: ext,
+          mediaType: mediaTypeForExtension(ext),
+          width: width,
+          height: width,
+        );
+    final original = sized(MediaVariantKind.original, 'png', 2506);
+    final sample = sized(MediaVariantKind.sample, 'webp', 1553);
+
+    test('a grid-sized preview instead of the sample', () {
+      final preview = sized(MediaVariantKind.preview, 'avif', 424);
+      final post = mediaPost([preview, sample, original]);
+      expect(postImageVariants(post), [preview, sample, original]);
+      expect(postStageMedia(post), sample);
+    });
+    test('the sample when the thumbnail is too small', () {
+      final thumbnail = sized(MediaVariantKind.thumbnail, 'jpg', 150);
+      final fullSize = sized(MediaVariantKind.preview, 'jpg', 2506);
+      final post = mediaPost([thumbnail, sample, fullSize, original]);
+      expect(postImageVariants(post).first, sample);
+    });
+    test('the sample when no width is stated', () {
+      final preview = sized(MediaVariantKind.preview, 'avif', null);
+      final unsized = sized(MediaVariantKind.sample, 'jpg', null);
+      final post = mediaPost([preview, unsized, original]);
+      expect(postImageVariants(post).first, unsized);
+    });
+  });
   test(
     'GIF uses a static cover in grids and the original in stage/viewer/copy',
     () {
@@ -215,13 +246,9 @@ void main() {
   test(
     'real Danbooru 12408475 API fixture selects the JPEG cover, not MP4 sample',
     () {
-      final data =
-          jsonDecode(
-                File(
-                  'test/fixtures/media/danbooru_12408475.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, dynamic>;
+      final data = jsonDecode(
+        File('test/fixtures/media/danbooru_12408475.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       final post = mediaPost([
         MediaVariant(
           kind: MediaVariantKind.thumbnail,
