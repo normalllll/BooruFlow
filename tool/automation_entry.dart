@@ -205,6 +205,8 @@ Future<void> main(List<String> args) async {
           return jsonEncode(_state());
         case 'errors':
           return jsonEncode(_errors);
+        case 'frames':
+          return jsonEncode(_takeFrames());
         case 'toast':
           AppToast.show(request['text']! as String);
           await _frame();
@@ -282,6 +284,7 @@ Future<void> main(List<String> args) async {
     sampleData: !realData && !args.contains('--real-data'),
     keepProfile: args.contains('--keep-profile'),
   );
+  WidgetsBinding.instance.addTimingsCallback(_frames.addAll);
   // The iOS Simulator session checks the app's bundle identifier.
   _bundleId = (await PackageInfo.fromPlatform()).packageName;
   if (Platform.isAndroid) {
@@ -290,9 +293,8 @@ Future<void> main(List<String> args) async {
     final token = '$pid-${DateTime.now().microsecondsSinceEpoch}';
     // The isolated profile redirects path_provider, so name the app's own
     // files directory directly.
-    await File(
-      '/data/data/$_bundleId/files/capture-instance',
-    ).writeAsString(token);
+    await File('/data/data/$_bundleId/files/capture-instance')
+        .writeAsString(token);
     _instanceToken = token;
   }
 }
@@ -301,6 +303,35 @@ String? _bundleId;
 String? _instanceToken;
 
 final _errors = <String>[];
+final _frames = <ui.FrameTiming>[];
+
+/// Build and raster times, in milliseconds, of the frames drawn since the last
+/// call. Only a profile build gives times comparable with a release.
+Map<String, Object?> _takeFrames() {
+  Map<String, Object?> summary(Duration Function(ui.FrameTiming) part) {
+    final times = [for (final frame in _frames) part(frame).inMicroseconds]
+      ..sort();
+    double at(double share) =>
+        times[((times.length - 1) * share).round()] / 1e3;
+    return {
+      'p50': at(.5),
+      'p90': at(.9),
+      'p99': at(.99),
+      'max': at(1),
+      'over16ms': times.where((time) => time > 16667).length,
+    };
+  }
+
+  final result = _frames.isEmpty
+      ? const {'count': 0}
+      : {
+          'count': _frames.length,
+          'build': summary((frame) => frame.buildDuration),
+          'raster': summary((frame) => frame.rasterDuration),
+        };
+  _frames.clear();
+  return result;
+}
 
 // The automation tool passes request arguments as strings.
 num _num(Object? value) => value is num ? value : num.parse('$value');
