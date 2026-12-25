@@ -37,7 +37,7 @@ sha2 = "0.11.0"
 [dependencies.reqwest]
 version = "0.13.5"
 default-features = false
-features = ["rustls-no-provider", "json", "stream", "http2", "socks", "system-proxy"]
+features = ["rustls-no-provider", "gzip", "json", "stream", "http2", "socks", "system-proxy"]
 
 [dependencies.rustls]
 version = "0.23.45"

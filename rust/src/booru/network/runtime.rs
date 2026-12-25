@@ -10,8 +10,8 @@ use crate::booru::network::route_cache::RouteCache;
 use crate::booru::source::{ProtocolFamily, SourceDefinition};
 use crate::booru::user_agent::{normalize_user_agent, BROWSER_USER_AGENT};
 use reqwest::header::{
-    HeaderMap, HeaderName, HeaderValue, ACCEPT, AUTHORIZATION, COOKIE, HOST, LOCATION, REFERER,
-    RETRY_AFTER, USER_AGENT,
+    HeaderMap, HeaderName, HeaderValue, ACCEPT, ACCEPT_ENCODING, AUTHORIZATION, COOKIE, HOST,
+    LOCATION, REFERER, RETRY_AFTER, USER_AGENT,
 };
 use reqwest::{Client, StatusCode, Url};
 use std::collections::HashMap;
@@ -431,6 +431,11 @@ impl NetworkRuntime {
                 &spec.headers,
                 spec.allow_protected_headers,
             )?;
+            // Files are stored, resumed and measured by the bytes the source
+            // holds; only listings gain from compression.
+            headers
+                .entry(ACCEPT_ENCODING)
+                .or_insert(HeaderValue::from_static("identity"));
             let mut request_url = authenticated_url.clone();
             let route_mode_active = self.route_mode_active();
             let route_candidates = if route_mode_active {
