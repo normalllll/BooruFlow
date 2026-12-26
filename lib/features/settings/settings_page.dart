@@ -18,6 +18,7 @@ import 'package:booruflow/features/settings/logic.dart';
 import 'package:booruflow/features/settings/network/network_logic.dart';
 import 'package:booruflow/features/settings/network/network_settings_page.dart';
 import 'package:booruflow/features/settings/widgets/account_editor.dart';
+import 'package:booruflow/features/settings/widgets/custom_source_panel.dart';
 import 'package:booruflow/features/update/logic.dart';
 import 'package:booruflow/intl/translations.g.dart';
 import 'package:booruflow/shared/app_navigation.dart';
@@ -288,7 +289,10 @@ class _SettingsScroll extends ConsumerWidget {
           SettingsSection.network => const NetworkSettingsPage(),
           SettingsSection.downloads => const _DownloadSettings(),
           SettingsSection.web => WebChallengeDataPanel(
-            sources: ref.watch(booruSourcesProvider),
+            sources: [
+              for (final source in ref.watch(booruSourcesProvider))
+                if (!source.isCustom) source,
+            ],
             savedOnly: true,
           ),
           SettingsSection.general => const _GeneralSettings(),
@@ -330,15 +334,28 @@ class SourceSettings extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       source.capabilities.authKind == AuthKind.none
-      ? FrostGroupedSection(
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FrostListRow(title: t.settings.account.noAccountRequired),
-            FrostListRow(
-              title: t.settings.source.supportedRatings,
-              value: source.capabilities.ratings
-                  .map((r) => r.displayLabel)
-                  .join(t.discovery.ratingSeparator),
+            FrostGroupedSection(
+              children: [
+                FrostListRow(title: t.settings.account.noAccountRequired),
+                FrostListRow(
+                  title: t.settings.source.supportedRatings,
+                  value: source.capabilities.ratings
+                      .map((r) => r.displayLabel)
+                      .join(t.discovery.ratingSeparator),
+                ),
+              ],
             ),
+            if (source.isCustom) ...[
+              const SizedBox(height: FrostGap.section),
+              CustomSourcePanel(
+                source: source,
+                sourcesLocation:
+                    '/settings/${SettingsSection.sources.pathSegment}',
+              ),
+            ],
           ],
         )
       : AccountEditor(source: source);
@@ -435,15 +452,42 @@ class _BrowsingSettings extends ConsumerWidget {
   }
 }
 
-class _SourcesSettings extends ConsumerWidget {
+class _SourcesSettings extends StatelessWidget {
   const _SourcesSettings({this.onSelected});
+  final ValueChanged<BooruSource>? onSelected;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _BuiltInSources(onSelected: onSelected),
+      const SizedBox(height: FrostGap.section),
+      CustomSourcesSection(
+        onOpen: (source) => onSelected != null
+            ? onSelected!(source)
+            : context.pushNamed<void>(
+                AppRoute.settingsSource.name,
+                pathParameters: {
+                  'section': SettingsSection.sources.pathSegment,
+                  'source': source.sourceId,
+                },
+              ),
+      ),
+    ],
+  );
+}
+
+class _BuiltInSources extends ConsumerWidget {
+  const _BuiltInSources({this.onSelected});
   final ValueChanged<BooruSource>? onSelected;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Translations.of(context);
     return FrostGroupedSection(
       children: [
-        for (final source in ref.watch(booruSourcesProvider))
+        for (final source
+            in ref
+                .watch(booruSourcesProvider)
+                .where((source) => !source.isCustom))
           Consumer(
             key: ValueKey(source.sourceId),
             builder: (context, ref, _) {

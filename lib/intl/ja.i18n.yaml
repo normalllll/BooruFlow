@@ -24,6 +24,15 @@ booruError:
   anonymousAccessRefused: "画像ソースがアカウントなしのアクセスを拒否しました。時間をおいて再試行してください。"
   tagLimitReached: "この画像ソースでは一度に検索できるタグ数に上限があります。タグを減らしてください。"
   membersOnly: "この投稿は画像ソースの会員のみ閲覧できます。"
+  customSourceId: "サイトの識別子が無効です。"
+  customSourceName: "名前は40文字以内で入力してください。"
+  customSourceAddress: "ポート、パス、ログイン情報を含まない https アドレスを入力してください。例: https://example.org"
+  customSourceHost: "メディアホストはホスト名のみ、最大8個まで入力できます。ワイルドカードは使用できません。"
+  customSourceProtocol: "Danbooru、Gelbooru、Moebooru のいずれかを選んでください。"
+  customSourceLimit: "カスタムサイトは16件まで追加できます。"
+  customSourceBuiltin: "このサイトはすでに組み込まれています。"
+  customSourceDuplicate: "このサイトはすでにカスタムサイトとして登録されています。"
+  mediaHostNotAllowed: "サイトが許可されていないホストの画像アドレスを返しました: $host。カスタムサイトの場合は、そのホストを追加のメディアホストに追加してください。"
   rateLimited: "画像ソースが一時的にリクエストを制限しています。しばらくお待ちください。"
   challengeRequired: "画像ソースでブラウザによる確認が必要です。ブラウザで開いて確認を完了するか、別の画像ソースを選択してください。"
   routeUnavailable: "このドメインのルートがありません。ネットワーク設定で更新してください。システム DNS には切り替えません。"
@@ -251,6 +260,37 @@ settings:
     defaultSource: 既定のサイト
     supportedRatings: 対応するレーティング
     safetyRating: "レーティング"
+
+  customSources:
+    title: カスタムサイト
+    add: サイトを追加
+    addTitle: サイトを追加
+    editTitle: サイトを編集
+    edit: サイトを編集
+    details: 詳細
+    name: 名前
+    address: サイトのアドレス
+    addressHelp: "サイトの https アドレスを入力します。例: https://example.org"
+    protocol: プロトコル
+    protocols:
+      danbooru: Danbooru
+      gelbooru: Gelbooru
+      moebooru: Moebooru
+    mediaHosts: 追加のメディアホスト
+    mediaHostsHelp: "任意。このサイトの画像を配信するホストを1行に1つずつ入力します。"
+    none: なし
+    test: 接続をテスト
+    testing: 接続をテスト中
+    connected: 接続に成功しました
+    connectionFailed: 接続に失敗しました
+    saved: サイトを保存しました
+    remove: サイトを削除
+    removeTitle: "$source を削除しますか？"
+    removeHelp: "このサイトはアプリから削除されます。ダウンロード済みのファイルはデバイスに残ります。"
+    removeFailed: サイトを削除できませんでした
+    disabled: 無効
+    mediaFailed: "サイトは応答しましたが、画像を読み込めませんでした。"
+    routeHint: "このサイトにはまだ保存済みのルートがありません。サイトを保存してから、ネットワーク設定でルートを更新してください。"
 
   account:
     manageAllSubtitle: サイトのレーティングとアカウント設定

@@ -24,6 +24,15 @@ booruError:
   anonymousAccessRefused: "图源拒绝了未登录的访问，请稍后重试。"
   tagLimitReached: "标签数量超过图源的搜索上限，请减少后重试。"
   membersOnly: "此作品仅图源会员可见。"
+  customSourceId: "图源标识无效。"
+  customSourceName: "请输入不超过 40 个字符的名称。"
+  customSourceAddress: "请使用不含端口、路径和登录信息的 https 地址，例如 https://example.org。"
+  customSourceHost: "媒体主机只能是纯主机名，最多 8 个，且不能使用通配符。"
+  customSourceProtocol: "请选择 Danbooru、Gelbooru 或 Moebooru。"
+  customSourceLimit: "最多可以添加 16 个自定义图源。"
+  customSourceBuiltin: "此站点已内置。"
+  customSourceDuplicate: "已有自定义图源使用了此站点。"
+  mediaHostNotAllowed: "站点返回了应用不允许的主机上的图片地址：$host。自定义图源请把该主机添加到额外的媒体主机中。"
   rateLimited: "图源暂时限制了请求，稍后会自动恢复。"
   challengeRequired: "图源要求浏览器验证。可尝试在浏览器中打开图源完成验证，或选择其他图源。"
   routeUnavailable: "当前域名没有可用路由。请在网络设置中刷新路由；不会回退到系统 DNS。"
@@ -251,6 +260,37 @@ settings:
     defaultSource: 默认图源
     supportedRatings: 支持的分级
     safetyRating: "内容分级"
+
+  customSources:
+    title: 自定义图源
+    add: 添加图源
+    addTitle: 添加图源
+    editTitle: 编辑图源
+    edit: 编辑图源
+    details: 详情
+    name: 名称
+    address: 站点地址
+    addressHelp: "填写站点的 https 地址，例如 https://example.org"
+    protocol: 协议
+    protocols:
+      danbooru: Danbooru
+      gelbooru: Gelbooru
+      moebooru: Moebooru
+    mediaHosts: 额外的媒体主机
+    mediaHostsHelp: "可选。为此站点提供图片的主机，每行一个。"
+    none: 无
+    test: 测试连接
+    testing: 正在测试连接
+    connected: 连接成功
+    connectionFailed: 连接失败
+    saved: 图源已保存
+    remove: 移除图源
+    removeTitle: "移除 $source？"
+    removeHelp: "该图源会从应用中消失，已下载的文件仍保留在设备上。"
+    removeFailed: 无法移除图源
+    disabled: 已停用
+    mediaFailed: "站点有响应，但无法加载图片。"
+    routeHint: "此站点还没有已保存的路由。请先保存图源，再到网络设置中刷新路由。"
 
   account:
     manageAllSubtitle: 图源分级与账号配置

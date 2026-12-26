@@ -13,8 +13,16 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'web_challenge.dart';
 
-// These functions are ignored because they are not marked as `pub`: `context`, `media_from_post`, `publish_all`, `publish_media`, `publish`, `stream_media_inner`, `transport`, `unsupported`, `until_cancelled`, `verify_and_commit_challenge`
+// These functions are ignored because they are not marked as `pub`: `adapter_for`, `context`, `definitions`, `media_from_post`, `probe`, `publish_all`, `publish_media`, `publish`, `runtime_with`, `stream_media_inner`, `transport`, `unsupported`, `until_cancelled`, `verify_and_commit_challenge`
 // These functions are ignored because they have generic arguments: `download_to_file`
+
+Future<void> validateCustomSource({
+  required CustomSource source,
+  required List<CustomSource> others,
+}) => RustLib.instance.api.crateApiBooruEngineValidateCustomSource(
+  source: source,
+  others: others,
+);
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<BooruEngine>>
 abstract class BooruEngine implements RustOpaqueInterface {
@@ -102,6 +110,11 @@ abstract class BooruEngine implements RustOpaqueInterface {
   /// Resolve credentials only for the native video decoder. Image requests keep
   /// their headers private in Rust. Callers must not log or persist this result.
   Future<MediaRequest> prepareVideoRequest({required MediaRequest request});
+
+  Future<SourceConnectionCheck> probeCustomSource({
+    required CustomSource source,
+    String? proxyUrl,
+  });
 
   /// Probe a draft proxy without replacing the engine or saved settings.
   /// A missing proxy override probes the currently applied network settings.

@@ -72,6 +72,7 @@ BooruSource _source() => BooruSource(
     supportsAuthenticatedMedia: false,
     supportsBackgroundDownload: true,
   ),
+  isCustom: false,
 );
 
 const _png =

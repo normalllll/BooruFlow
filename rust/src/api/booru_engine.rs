@@ -3,8 +3,8 @@ use crate::api::booru_download::{
     DownloadEvent, DownloadRequest, MediaCancel, MediaFetchEvent, PreparedDownload, UgoiraExport,
 };
 use crate::api::booru_models::{
-    BooruEngineConfig, BooruPost, BooruSource, BooruTagSuggestion, MediaRequest, MediaVariantKind,
-    PostPage, RouteCacheState, SearchRequest, SortOrder,
+    BooruEngineConfig, BooruPost, BooruSource, BooruTagSuggestion, CustomSource, MediaRequest,
+    MediaVariantKind, PostPage, RouteCacheState, SearchRequest, SortOrder,
 };
 use crate::api::web_challenge::{WebChallengeCandidate, WebChallengeOperation, WebChallengeState};
 use crate::booru::adapter::{BooruAdapter, PreparedMedia, RequestContext};
@@ -17,6 +17,7 @@ use crate::booru::adapters::wallhaven::WallhavenAdapter;
 use crate::booru::adapters::zerochan::ZerochanAdapter;
 use crate::booru::auth::credential::auth_schema;
 use crate::booru::auth::SessionStore;
+use crate::booru::custom_source;
 use crate::booru::error::{BooruError, BooruErrorCode, BooruResult};
 use crate::booru::media::download_control::{cancelled, DownloadControl};
 use crate::booru::media::request::prepared_download;
@@ -45,29 +46,36 @@ pub struct BooruEngine {
     active_downloads: Mutex<BTreeMap<String, Arc<DownloadControl>>>,
 }
 
+pub fn validate_custom_source(source: CustomSource, others: Vec<CustomSource>) -> BooruResult<()> {
+    let mut sources = others
+        .into_iter()
+        .filter(|known| known.id != source.id)
+        .collect::<Vec<_>>();
+    sources.push(source);
+    custom_source::definitions(&sources).map(|_| ())
+}
+
+fn adapter_for(definition: SourceDefinition) -> Arc<dyn BooruAdapter> {
+    match definition.family {
+        ProtocolFamily::Moebooru => Arc::new(MoebooruAdapter::new(definition)),
+        ProtocolFamily::Danbooru => Arc::new(DanbooruAdapter::new(definition)),
+        ProtocolFamily::Gelbooru => Arc::new(GelbooruAdapter::new(definition)),
+        ProtocolFamily::Wallhaven => Arc::new(WallhavenAdapter::new(definition)),
+        ProtocolFamily::AnimePictures => Arc::new(AnimePicturesAdapter::new(definition)),
+        ProtocolFamily::Zerochan => Arc::new(ZerochanAdapter::new(definition)),
+        ProtocolFamily::Sankaku => Arc::new(SankakuAdapter::new(definition)),
+    }
+}
+
 impl BooruEngine {
     pub fn new(config: BooruEngineConfig) -> BooruResult<Self> {
-        let definitions = builtin_sources();
+        let mut definitions = builtin_sources();
+        definitions.extend(custom_source::definitions(&config.custom_sources)?);
         let challenges = ChallengeCoordinator::shared(&config.app_support_directory)?;
         let sessions = challenges.sessions.clone();
         let runtime = Arc::new(NetworkRuntime::new(config, &definitions, sessions.clone())?);
         let challenge_generation = challenges.attach_engine()?;
-        let adapters = definitions
-            .into_iter()
-            .map(|definition| -> Arc<dyn BooruAdapter> {
-                match definition.family {
-                    ProtocolFamily::Moebooru => Arc::new(MoebooruAdapter::new(definition)),
-                    ProtocolFamily::Danbooru => Arc::new(DanbooruAdapter::new(definition)),
-                    ProtocolFamily::Gelbooru => Arc::new(GelbooruAdapter::new(definition)),
-                    ProtocolFamily::Wallhaven => Arc::new(WallhavenAdapter::new(definition)),
-                    ProtocolFamily::AnimePictures => {
-                        Arc::new(AnimePicturesAdapter::new(definition))
-                    }
-                    ProtocolFamily::Zerochan => Arc::new(ZerochanAdapter::new(definition)),
-                    ProtocolFamily::Sankaku => Arc::new(SankakuAdapter::new(definition)),
-                }
-            })
-            .collect();
+        let adapters = definitions.into_iter().map(adapter_for).collect();
         Ok(Self {
             registry: SourceRegistry::new(adapters)?,
             sessions,
@@ -77,6 +85,13 @@ impl BooruEngine {
             addresses: SignedAddresses::default(),
             active_downloads: Mutex::new(BTreeMap::new()),
         })
+    }
+
+    fn definitions(&self) -> Vec<SourceDefinition> {
+        self.registry
+            .all()
+            .map(|adapter| adapter.definition().clone())
+            .collect()
     }
 
     pub fn list_sources(&self) -> Vec<BooruSource> {
@@ -895,19 +910,63 @@ impl BooruEngine {
         source_id: String,
         proxy_url: Option<String>,
     ) -> BooruResult<crate::api::booru_models::SourceConnectionCheck> {
-        use crate::booru::network::{RequestSpec, ResponseKind};
         let adapter = self.registry.get(&source_id)?;
-        let runtime = if let Some(proxy) = proxy_url {
-            let mut config = self.runtime.config().clone();
-            config.proxy_url = Some(proxy);
-            Arc::new(NetworkRuntime::new(
-                config,
-                &builtin_sources(),
-                self.sessions.clone(),
-            )?)
+        let runtime = if proxy_url.is_some() {
+            self.runtime_with(proxy_url, &self.definitions())?
         } else {
             self.runtime.clone()
         };
+        Self::probe(adapter, runtime, source_id).await
+    }
+
+    pub async fn probe_custom_source(
+        &self,
+        source: CustomSource,
+        proxy_url: Option<String>,
+    ) -> BooruResult<crate::api::booru_models::SourceConnectionCheck> {
+        let definition = custom_source::definitions(std::slice::from_ref(&source))?
+            .pop()
+            .ok_or_else(|| BooruError::invalid_request(None))?;
+        let source_id = definition.id.to_owned();
+        let mut definitions = self.definitions();
+        definitions.retain(|known| known.id != definition.id);
+        definitions.push(definition.clone());
+        let runtime = self.runtime_for_probe(proxy_url, &definitions).await?;
+        Self::probe(adapter_for(definition), runtime, source_id).await
+    }
+
+    async fn runtime_for_probe(
+        &self,
+        proxy_url: Option<String>,
+        definitions: &[SourceDefinition],
+    ) -> BooruResult<Arc<NetworkRuntime>> {
+        let runtime = self.runtime_with(proxy_url, definitions)?;
+        runtime.route_cache.initialize().await?;
+        Ok(runtime)
+    }
+
+    fn runtime_with(
+        &self,
+        proxy_url: Option<String>,
+        definitions: &[SourceDefinition],
+    ) -> BooruResult<Arc<NetworkRuntime>> {
+        let mut config = self.runtime.config().clone();
+        if proxy_url.is_some() {
+            config.proxy_url = proxy_url;
+        }
+        Ok(Arc::new(NetworkRuntime::new(
+            config,
+            definitions,
+            self.sessions.clone(),
+        )?))
+    }
+
+    async fn probe(
+        adapter: Arc<dyn BooruAdapter>,
+        runtime: Arc<NetworkRuntime>,
+        source_id: String,
+    ) -> BooruResult<crate::api::booru_models::SourceConnectionCheck> {
+        use crate::booru::network::{RequestSpec, ResponseKind};
         let context = RequestContext {
             runtime: runtime.clone(),
         };
@@ -1661,14 +1720,35 @@ mod tests {
 
     fn engine() -> BooruEngine {
         let directory = tempfile::tempdir().unwrap().keep();
-        BooruEngine::new(BooruEngineConfig {
+        BooruEngine::new(test_config(&directory)).unwrap()
+    }
+
+    fn test_config(directory: &std::path::Path) -> BooruEngineConfig {
+        BooruEngineConfig {
             app_support_directory: directory.to_string_lossy().to_string(),
             proxy_url: None,
             fallback_mode: NetworkFallbackMode::Off,
             dns_provider: crate::api::booru_models::RouteProvider::UncensoredDns,
             user_agent: "booruflow-test".to_owned(),
-        })
-        .unwrap()
+            custom_sources: Vec::new(),
+        }
+    }
+
+    fn engine_with(custom: &[CustomSource]) -> BooruEngine {
+        let directory = tempfile::tempdir().unwrap().keep();
+        let mut config = test_config(&directory);
+        config.custom_sources = custom.to_vec();
+        BooruEngine::new(config).unwrap()
+    }
+
+    fn custom(id: &str, address: &str) -> CustomSource {
+        CustomSource {
+            id: id.to_owned(),
+            name: "My mirror".to_owned(),
+            address: address.to_owned(),
+            protocol: crate::api::booru_models::BooruProtocol::Danbooru,
+            extra_hosts: Vec::new(),
+        }
     }
 
     #[cfg(all(windows, feature = "web-challenge-window"))]
@@ -1682,6 +1762,7 @@ mod tests {
             fallback_mode: NetworkFallbackMode::Off,
             dns_provider: crate::api::booru_models::RouteProvider::UncensoredDns,
             user_agent: "booruflow-test".into(),
+            custom_sources: Vec::new(),
         };
         let engine = BooruEngine::new(config()).unwrap();
         let operation = engine.begin_web_challenge("konachan_com".into()).unwrap();
@@ -1739,6 +1820,196 @@ mod tests {
                 "zerochan",
                 "sankaku"
             ]
+        );
+    }
+
+    #[test]
+    fn serves_custom_sources_after_the_built_in_ones() {
+        let engine = engine_with(&[
+            custom("custom-aaaaaa", "https://one.example.org"),
+            custom("custom-bbbbbb", "https://two.example.org"),
+        ]);
+        let sources = engine.list_sources();
+        let ids = sources
+            .iter()
+            .map(|source| source.source_id.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            ids[ids.len() - 3..],
+            ["sankaku", "custom-aaaaaa", "custom-bbbbbb"]
+        );
+        assert!(sources[sources.len() - 2..]
+            .iter()
+            .all(|source| source.is_custom));
+        assert!(sources[..sources.len() - 2]
+            .iter()
+            .all(|source| !source.is_custom));
+        let mirror = &sources[sources.len() - 2];
+        assert_eq!(mirror.display_name, "My mirror");
+        assert_eq!(
+            mirror.protocol,
+            crate::api::booru_models::BooruProtocol::Danbooru
+        );
+        assert_eq!(
+            mirror.capabilities.auth_kind,
+            crate::api::booru_models::AuthKind::None
+        );
+    }
+
+    #[test]
+    fn refuses_invalid_custom_sources_before_building_an_engine() {
+        for address in ["http://one.example.org", "https://127.0.0.1", "https://one"] {
+            let directory = tempfile::tempdir().unwrap().keep();
+            let mut config = test_config(&directory);
+            config.custom_sources = vec![custom("custom-aaaaaa", address)];
+            let result = BooruEngine::new(config);
+            assert_eq!(result.err().unwrap().code, BooruErrorCode::InvalidRequest);
+        }
+    }
+
+    #[test]
+    fn links_custom_sources_to_their_own_site() {
+        let engine = engine_with(&[custom("custom-aaaaaa", "https://one.example.org")]);
+        let url = engine
+            .search_web_url(SearchRequest {
+                source_id: "custom-aaaaaa".to_owned(),
+                query_text: "blue_sky".to_owned(),
+                sort: SortOrder::Latest,
+                ratings: vec![],
+                page_size: 20,
+                cursor: None,
+            })
+            .unwrap();
+        assert!(url.starts_with("https://one.example.org/"), "{url}");
+        assert!(url.contains("blue_sky"), "{url}");
+    }
+
+    #[tokio::test]
+    async fn custom_sources_have_no_web_verification() {
+        let engine = engine_with(&[custom("custom-aaaaaa", "https://one.example.org")]);
+        assert!(engine.restore_web_challenges().await.unwrap().is_empty());
+        assert!(engine
+            .begin_web_challenge("custom-aaaaaa".to_owned())
+            .is_err());
+    }
+
+    #[tokio::test]
+    async fn probes_a_custom_source_through_a_draft_proxy() {
+        let engine = engine_with(&[custom("custom-aaaaaa", "https://one.example.org")]);
+        let report = engine
+            .probe_source_connection(
+                "custom-aaaaaa".to_owned(),
+                Some("socks5h://127.0.0.1:9".to_owned()),
+            )
+            .await
+            .unwrap();
+        assert!(!report.api_available);
+        let error = report.api_error.unwrap();
+        assert_ne!(error.code, BooruErrorCode::Internal);
+    }
+
+    #[test]
+    fn validates_a_custom_source_without_an_engine() {
+        let draft = custom("custom-aaaaaa", "https://one.example.org");
+        assert!(validate_custom_source(draft, Vec::new()).is_ok());
+        for address in [
+            "http://one.example.org",
+            "https://127.0.0.1",
+            "https://yande.re",
+        ] {
+            let error =
+                validate_custom_source(custom("custom-aaaaaa", address), Vec::new()).unwrap_err();
+            assert_eq!(error.code, BooruErrorCode::InvalidRequest, "{address}");
+        }
+        let saved = custom("custom-bbbbbb", "https://one.example.org");
+        let clash = validate_custom_source(
+            custom("custom-aaaaaa", "https://one.example.org"),
+            vec![saved.clone()],
+        );
+        assert_eq!(
+            clash.unwrap_err().user_message_key,
+            "booru.error.duplicateSource"
+        );
+        let edited = custom("custom-bbbbbb", "https://two.example.org");
+        assert!(validate_custom_source(edited, vec![saved]).is_ok());
+    }
+
+    #[tokio::test]
+    async fn probes_a_draft_source_without_registering_it() {
+        let engine = engine();
+        let report = engine
+            .probe_custom_source(
+                custom("custom-aaaaaa", "https://one.example.org"),
+                Some("socks5h://127.0.0.1:9".to_owned()),
+            )
+            .await
+            .unwrap();
+        assert_eq!(report.source_id, "custom-aaaaaa");
+        assert!(!report.api_available);
+        assert_ne!(report.api_error.unwrap().code, BooruErrorCode::Internal);
+        assert!(engine
+            .list_sources()
+            .iter()
+            .all(|source| source.source_id != "custom-aaaaaa"));
+        let invalid = engine
+            .probe_custom_source(custom("custom-aaaaaa", "http://one.example.org"), None)
+            .await;
+        assert_eq!(invalid.err().unwrap().code, BooruErrorCode::InvalidRequest);
+    }
+
+    #[tokio::test]
+    async fn probes_an_edited_draft_in_place_of_the_saved_source() {
+        let engine = engine_with(&[custom("custom-aaaaaa", "https://one.example.org")]);
+        let report = engine
+            .probe_custom_source(
+                custom("custom-aaaaaa", "https://two.example.org"),
+                Some("socks5h://127.0.0.1:9".to_owned()),
+            )
+            .await
+            .unwrap();
+        assert_ne!(report.api_error.unwrap().code, BooruErrorCode::Internal);
+    }
+
+    fn routed_config(directory: &std::path::Path) -> BooruEngineConfig {
+        let mut config = test_config(directory);
+        config.fallback_mode = NetworkFallbackMode::PersistedIpOverride;
+        config
+    }
+
+    #[tokio::test]
+    async fn the_probe_runtime_reads_the_saved_routes() {
+        let directory = tempfile::tempdir().unwrap().keep();
+        let mut config = routed_config(&directory);
+        config.custom_sources = vec![custom("custom-aaaaaa", "https://one.example.org")];
+        let engine = BooruEngine::new(config).unwrap();
+        engine.runtime.route_cache.seed("8.8.8.8").await.unwrap();
+
+        let draft = custom("custom-aaaaaa", "https://one.example.org");
+        let definition = custom_source::definitions(std::slice::from_ref(&draft))
+            .unwrap()
+            .pop()
+            .unwrap();
+        let mut definitions = engine.definitions();
+        definitions.retain(|known| known.id != definition.id);
+        definitions.push(definition);
+        let runtime = engine.runtime_for_probe(None, &definitions).await.unwrap();
+        assert!(!runtime.route_cache.candidates("one.example.org").is_empty());
+        assert!(!runtime.route_cache.candidates("yande.re").is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_draft_on_a_new_host_asks_for_a_route_refresh() {
+        let directory = tempfile::tempdir().unwrap().keep();
+        let engine = BooruEngine::new(routed_config(&directory)).unwrap();
+        engine.runtime.route_cache.seed("8.8.8.8").await.unwrap();
+        let report = engine
+            .probe_custom_source(custom("custom-aaaaaa", "https://new.example.org"), None)
+            .await
+            .unwrap();
+        assert!(!report.api_available);
+        assert_eq!(
+            report.api_error.unwrap().user_message_key,
+            "booru.error.routeUnavailable"
         );
     }
 
@@ -1960,6 +2231,7 @@ mod tests {
             fallback_mode: NetworkFallbackMode::PersistedIpOverride,
             dns_provider: crate::api::booru_models::RouteProvider::UncensoredDns,
             user_agent: "BooruFlow/0.10.0".into(),
+            custom_sources: Vec::new(),
         })
         .unwrap();
         engine.refresh_route_cache().await.unwrap();
@@ -2005,6 +2277,7 @@ mod tests {
             },
             dns_provider: crate::api::booru_models::RouteProvider::UncensoredDns,
             user_agent: "BooruFlow/1.0".to_owned(),
+            custom_sources: Vec::new(),
         })
         .unwrap();
         if bypass {

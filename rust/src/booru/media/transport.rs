@@ -298,6 +298,7 @@ mod tests {
                     fallback_mode: NetworkFallbackMode::Off,
                     dns_provider: RouteProvider::UncensoredDns,
                     user_agent: "test-app".into(),
+                    custom_sources: Vec::new(),
                 },
                 &builtin_sources(),
                 Arc::new(SessionStore::default()),

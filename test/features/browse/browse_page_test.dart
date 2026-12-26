@@ -216,6 +216,7 @@ void main() {
           enabledByDefault: true,
           isAiSource: false,
           capabilities: base.capabilities,
+          isCustom: false,
         ),
       ]);
       await tester.pumpWidget(
@@ -356,6 +357,7 @@ void main() {
               autocompleteMinChars: 1,
             ),
           ),
+          isCustom: false,
         ),
       ]);
 
@@ -440,6 +442,7 @@ void main() {
                   autocompleteMinChars: 1,
                 ),
               ),
+              isCustom: false,
             ),
           ]);
           await tester.pumpWidget(

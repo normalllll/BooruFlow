@@ -21,6 +21,7 @@ void main() {
           fallbackMode: NetworkFallbackMode.off,
           dnsProvider: RouteProvider.uncensoredDns,
           userAgent: 'test',
+          customSources: const [],
         ),
       );
       try {

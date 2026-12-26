@@ -132,6 +132,7 @@ BooruSource _source(String id) => BooruSource(
     supportsAuthenticatedMedia: false,
     supportsBackgroundDownload: true,
   ),
+  isCustom: false,
 );
 
 BooruPost _post(String id) => BooruPost(

@@ -89,6 +89,7 @@ BooruSource _popularSource() {
         autocompleteMinChars: 1,
       ),
     ),
+    isCustom: false,
   );
 }
 

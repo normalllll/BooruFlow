@@ -46,6 +46,15 @@ String describeBooruError(Object? error, {bool includeDiagnostics = true}) {
           t.booruError.tagLimitReached,
         _ when booruError.userMessageKey == 'booru.error.membersOnly' =>
           t.booruError.membersOnly,
+        _
+            when booruError.userMessageKey.startsWith(
+              'booru.error.customSource',
+            ) =>
+          customSourceMessage(booruError.userMessageKey),
+        _ when booruError.userMessageKey == 'booru.error.duplicateSource' =>
+          t.booruError.customSourceDuplicate,
+        _ when booruError.userMessageKey == 'booru.error.mediaHostNotAllowed' =>
+          t.booruError.mediaHostNotAllowed(host: booruError.details ?? ''),
         BooruErrorCode.invalidRequest => t.booruError.invalidRequest,
         BooruErrorCode.unsupportedCapability =>
           t.booruError.unsupportedCapability,
@@ -69,6 +78,17 @@ String describeBooruError(Object? error, {bool includeDiagnostics = true}) {
   if (!includeDiagnostics) return primary;
   return '$primary\n${_booruDiagnostics(booruError)}';
 }
+
+String customSourceMessage(String key) => switch (key) {
+  'booru.error.customSourceId' => t.booruError.customSourceId,
+  'booru.error.customSourceName' => t.booruError.customSourceName,
+  'booru.error.customSourceAddress' => t.booruError.customSourceAddress,
+  'booru.error.customSourceHost' => t.booruError.customSourceHost,
+  'booru.error.customSourceProtocol' => t.booruError.customSourceProtocol,
+  'booru.error.customSourceLimit' => t.booruError.customSourceLimit,
+  'booru.error.customSourceBuiltin' => t.booruError.customSourceBuiltin,
+  _ => t.booruError.invalidRequest,
+};
 
 Object makeBooruErrorReadable(Object error) => switch (error) {
   BooruReadableException() => error,

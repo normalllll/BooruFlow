@@ -193,6 +193,26 @@ class Translations$booruError$zh_CN extends Translations$booruError$en {
   @override
   String get membersOnly => '此作品仅图源会员可见。';
   @override
+  String get customSourceId => '图源标识无效。';
+  @override
+  String get customSourceName => '请输入不超过 40 个字符的名称。';
+  @override
+  String get customSourceAddress =>
+      '请使用不含端口、路径和登录信息的 https 地址，例如 https://example.org。';
+  @override
+  String get customSourceHost => '媒体主机只能是纯主机名，最多 8 个，且不能使用通配符。';
+  @override
+  String get customSourceProtocol => '请选择 Danbooru、Gelbooru 或 Moebooru。';
+  @override
+  String get customSourceLimit => '最多可以添加 16 个自定义图源。';
+  @override
+  String get customSourceBuiltin => '此站点已内置。';
+  @override
+  String get customSourceDuplicate => '已有自定义图源使用了此站点。';
+  @override
+  String mediaHostNotAllowed({required Object host}) =>
+      '站点返回了应用不允许的主机上的图片地址：${host}。自定义图源请把该主机添加到额外的媒体主机中。';
+  @override
   String get rateLimited => '图源暂时限制了请求，稍后会自动恢复。';
   @override
   String get challengeRequired => '图源要求浏览器验证。可尝试在浏览器中打开图源完成验证，或选择其他图源。';
@@ -678,6 +698,9 @@ class Translations$settings$zh_CN extends Translations$settings$en {
   @override
   late final Translations$settings$source$zh_CN source =
       Translations$settings$source$zh_CN.internal(_root);
+  @override
+  late final Translations$settings$customSources$zh_CN customSources =
+      Translations$settings$customSources$zh_CN.internal(_root);
   @override
   late final Translations$settings$account$zh_CN account =
       Translations$settings$account$zh_CN.internal(_root);
@@ -1653,6 +1676,71 @@ class Translations$settings$source$zh_CN
   String get safetyRating => '内容分级';
 }
 
+// Path: settings.customSources
+class Translations$settings$customSources$zh_CN
+    extends Translations$settings$customSources$en {
+  Translations$settings$customSources$zh_CN.internal(TranslationsZhCn root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => '自定义图源';
+  @override
+  String get add => '添加图源';
+  @override
+  String get addTitle => '添加图源';
+  @override
+  String get editTitle => '编辑图源';
+  @override
+  String get edit => '编辑图源';
+  @override
+  String get details => '详情';
+  @override
+  String get name => '名称';
+  @override
+  String get address => '站点地址';
+  @override
+  String get addressHelp => '填写站点的 https 地址，例如 https://example.org';
+  @override
+  String get protocol => '协议';
+  @override
+  late final Translations$settings$customSources$protocols$zh_CN protocols =
+      Translations$settings$customSources$protocols$zh_CN.internal(_root);
+  @override
+  String get mediaHosts => '额外的媒体主机';
+  @override
+  String get mediaHostsHelp => '可选。为此站点提供图片的主机，每行一个。';
+  @override
+  String get none => '无';
+  @override
+  String get test => '测试连接';
+  @override
+  String get testing => '正在测试连接';
+  @override
+  String get connected => '连接成功';
+  @override
+  String get connectionFailed => '连接失败';
+  @override
+  String get saved => '图源已保存';
+  @override
+  String get remove => '移除图源';
+  @override
+  String removeTitle({required Object source}) => '移除 ${source}？';
+  @override
+  String get removeHelp => '该图源会从应用中消失，已下载的文件仍保留在设备上。';
+  @override
+  String get removeFailed => '无法移除图源';
+  @override
+  String get disabled => '已停用';
+  @override
+  String get mediaFailed => '站点有响应，但无法加载图片。';
+  @override
+  String get routeHint => '此站点还没有已保存的路由。请先保存图源，再到网络设置中刷新路由。';
+}
+
 // Path: settings.account
 class Translations$settings$account$zh_CN
     extends Translations$settings$account$en {
@@ -1998,6 +2086,25 @@ class Translations$discovery$sort$zh_CN extends Translations$discovery$sort$en {
   String get random => '随机';
 }
 
+// Path: settings.customSources.protocols
+class Translations$settings$customSources$protocols$zh_CN
+    extends Translations$settings$customSources$protocols$en {
+  Translations$settings$customSources$protocols$zh_CN.internal(
+    TranslationsZhCn root,
+  ) : this._root = root,
+      super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get danbooru => 'Danbooru';
+  @override
+  String get gelbooru => 'Gelbooru';
+  @override
+  String get moebooru => 'Moebooru';
+}
+
 // Path: settings.account.statuses
 class Translations$settings$account$statuses$zh_CN
     extends Translations$settings$account$statuses$en {
@@ -2074,6 +2181,19 @@ extension on TranslationsZhCn {
           'booruError.anonymousAccessRefused' => '图源拒绝了未登录的访问，请稍后重试。',
           'booruError.tagLimitReached' => '标签数量超过图源的搜索上限，请减少后重试。',
           'booruError.membersOnly' => '此作品仅图源会员可见。',
+          'booruError.customSourceId' => '图源标识无效。',
+          'booruError.customSourceName' => '请输入不超过 40 个字符的名称。',
+          'booruError.customSourceAddress' =>
+            '请使用不含端口、路径和登录信息的 https 地址，例如 https://example.org。',
+          'booruError.customSourceHost' => '媒体主机只能是纯主机名，最多 8 个，且不能使用通配符。',
+          'booruError.customSourceProtocol' =>
+            '请选择 Danbooru、Gelbooru 或 Moebooru。',
+          'booruError.customSourceLimit' => '最多可以添加 16 个自定义图源。',
+          'booruError.customSourceBuiltin' => '此站点已内置。',
+          'booruError.customSourceDuplicate' => '已有自定义图源使用了此站点。',
+          'booruError.mediaHostNotAllowed' => ({
+            required Object host,
+          }) => '站点返回了应用不允许的主机上的图片地址：${host}。自定义图源请把该主机添加到额外的媒体主机中。',
           'booruError.rateLimited' => '图源暂时限制了请求，稍后会自动恢复。',
           'booruError.challengeRequired' =>
             '图源要求浏览器验证。可尝试在浏览器中打开图源完成验证，或选择其他图源。',
@@ -2322,6 +2442,38 @@ extension on TranslationsZhCn {
           'settings.source.defaultSource' => '默认图源',
           'settings.source.supportedRatings' => '支持的分级',
           'settings.source.safetyRating' => '内容分级',
+          'settings.customSources.title' => '自定义图源',
+          'settings.customSources.add' => '添加图源',
+          'settings.customSources.addTitle' => '添加图源',
+          'settings.customSources.editTitle' => '编辑图源',
+          'settings.customSources.edit' => '编辑图源',
+          'settings.customSources.details' => '详情',
+          'settings.customSources.name' => '名称',
+          'settings.customSources.address' => '站点地址',
+          'settings.customSources.addressHelp' =>
+            '填写站点的 https 地址，例如 https://example.org',
+          'settings.customSources.protocol' => '协议',
+          'settings.customSources.protocols.danbooru' => 'Danbooru',
+          'settings.customSources.protocols.gelbooru' => 'Gelbooru',
+          'settings.customSources.protocols.moebooru' => 'Moebooru',
+          'settings.customSources.mediaHosts' => '额外的媒体主机',
+          'settings.customSources.mediaHostsHelp' => '可选。为此站点提供图片的主机，每行一个。',
+          'settings.customSources.none' => '无',
+          'settings.customSources.test' => '测试连接',
+          'settings.customSources.testing' => '正在测试连接',
+          'settings.customSources.connected' => '连接成功',
+          'settings.customSources.connectionFailed' => '连接失败',
+          'settings.customSources.saved' => '图源已保存',
+          'settings.customSources.remove' => '移除图源',
+          'settings.customSources.removeTitle' => ({
+            required Object source,
+          }) => '移除 ${source}？',
+          'settings.customSources.removeHelp' => '该图源会从应用中消失，已下载的文件仍保留在设备上。',
+          'settings.customSources.removeFailed' => '无法移除图源',
+          'settings.customSources.disabled' => '已停用',
+          'settings.customSources.mediaFailed' => '站点有响应，但无法加载图片。',
+          'settings.customSources.routeHint' =>
+            '此站点还没有已保存的路由。请先保存图源，再到网络设置中刷新路由。',
           'settings.account.manageAllSubtitle' => '图源分级与账号配置',
           'settings.account.noAccountRequired' => '无需账号',
           'settings.account.openSignInPage' => '打开登录页面',
@@ -2626,6 +2778,9 @@ extension on TranslationsZhCn {
                 (_root.$meta.cardinalResolver ??
                 PluralResolvers.cardinal('zh'))(n, other: '/ 最多 ${count} 张'),
           'batchDownload.fetching' => '已找到的图片',
+          _ => null,
+        } ??
+        switch (path) {
           'batchDownload.progress' => ({
             required Object current,
             required Object total,
@@ -2687,9 +2842,6 @@ extension on TranslationsZhCn {
             required Object failed,
           }) => '批量下载结束：已保存 ${saved} 张，失败或取消 ${failed} 张。',
           'batchDownload.done' => '完成',
-          _ => null,
-        } ??
-        switch (path) {
           'batchDownload.back' => '返回',
           'batchDownload.first' => '前 N 张',
           'batchDownload.addedCount' =>

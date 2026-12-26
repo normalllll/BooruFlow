@@ -198,6 +198,36 @@ class Translations$booruError$en {
   /// en: 'Only members of this source can view this post.'
   String get membersOnly => 'Only members of this source can view this post.';
 
+  /// en: 'The source identifier is not valid.'
+  String get customSourceId => 'The source identifier is not valid.';
+
+  /// en: 'Enter a name of up to 40 characters.'
+  String get customSourceName => 'Enter a name of up to 40 characters.';
+
+  /// en: 'Use an https address with no port, path or login, such as https://example.org.'
+  String get customSourceAddress =>
+      'Use an https address with no port, path or login, such as https://example.org.';
+
+  /// en: 'Media hosts must be plain host names, up to 8 of them, with no wildcards.'
+  String get customSourceHost =>
+      'Media hosts must be plain host names, up to 8 of them, with no wildcards.';
+
+  /// en: 'Choose Danbooru, Gelbooru or Moebooru.'
+  String get customSourceProtocol => 'Choose Danbooru, Gelbooru or Moebooru.';
+
+  /// en: 'You can add up to 16 custom sources.'
+  String get customSourceLimit => 'You can add up to 16 custom sources.';
+
+  /// en: 'This site is already built in.'
+  String get customSourceBuiltin => 'This site is already built in.';
+
+  /// en: 'A custom source already uses this site.'
+  String get customSourceDuplicate => 'A custom source already uses this site.';
+
+  /// en: 'The site sent an image address on a host the app does not allow: $host. For a custom source, add that host under extra media hosts.'
+  String mediaHostNotAllowed({required Object host}) =>
+      'The site sent an image address on a host the app does not allow: ${host}. For a custom source, add that host under extra media hosts.';
+
   /// en: 'The source is limiting requests. Access will resume shortly.'
   String get rateLimited =>
       'The source is limiting requests. Access will resume shortly.';
@@ -866,6 +896,8 @@ class Translations$settings$en {
       Translations$settings$sections$en.internal(_root);
   late final Translations$settings$source$en source =
       Translations$settings$source$en.internal(_root);
+  late final Translations$settings$customSources$en customSources =
+      Translations$settings$customSources$en.internal(_root);
   late final Translations$settings$account$en account =
       Translations$settings$account$en.internal(_root);
   late final Translations$settings$network$en network =
@@ -2226,6 +2258,98 @@ class Translations$settings$source$en {
   String get safetyRating => 'Content rating';
 }
 
+// Path: settings.customSources
+class Translations$settings$customSources$en {
+  Translations$settings$customSources$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Custom sources'
+  String get title => 'Custom sources';
+
+  /// en: 'Add source'
+  String get add => 'Add source';
+
+  /// en: 'Add source'
+  String get addTitle => 'Add source';
+
+  /// en: 'Edit source'
+  String get editTitle => 'Edit source';
+
+  /// en: 'Edit source'
+  String get edit => 'Edit source';
+
+  /// en: 'Details'
+  String get details => 'Details';
+
+  /// en: 'Name'
+  String get name => 'Name';
+
+  /// en: 'Site address'
+  String get address => 'Site address';
+
+  /// en: 'Use the https address of the site, for example https://example.org'
+  String get addressHelp =>
+      'Use the https address of the site, for example https://example.org';
+
+  /// en: 'Protocol'
+  String get protocol => 'Protocol';
+
+  late final Translations$settings$customSources$protocols$en protocols =
+      Translations$settings$customSources$protocols$en.internal(_root);
+
+  /// en: 'Extra media hosts'
+  String get mediaHosts => 'Extra media hosts';
+
+  /// en: 'Optional. Hosts that serve this site's images, one per line.'
+  String get mediaHostsHelp =>
+      'Optional. Hosts that serve this site\'s images, one per line.';
+
+  /// en: 'None'
+  String get none => 'None';
+
+  /// en: 'Test connection'
+  String get test => 'Test connection';
+
+  /// en: 'Testing connection'
+  String get testing => 'Testing connection';
+
+  /// en: 'Connection successful'
+  String get connected => 'Connection successful';
+
+  /// en: 'Connection failed'
+  String get connectionFailed => 'Connection failed';
+
+  /// en: 'Source saved'
+  String get saved => 'Source saved';
+
+  /// en: 'Remove source'
+  String get remove => 'Remove source';
+
+  /// en: 'Remove $source?'
+  String removeTitle({required Object source}) => 'Remove ${source}?';
+
+  /// en: 'The source disappears from the app. Files you already downloaded stay on your device.'
+  String get removeHelp =>
+      'The source disappears from the app. Files you already downloaded stay on your device.';
+
+  /// en: 'Could not remove the source'
+  String get removeFailed => 'Could not remove the source';
+
+  /// en: 'Disabled'
+  String get disabled => 'Disabled';
+
+  /// en: 'The site answered, but its images could not be loaded.'
+  String get mediaFailed =>
+      'The site answered, but its images could not be loaded.';
+
+  /// en: 'This site has no saved route yet. Save the source, then refresh routes in Network settings.'
+  String get routeHint =>
+      'This site has no saved route yet. Save the source, then refresh routes in Network settings.';
+}
+
 // Path: settings.account
 class Translations$settings$account$en {
   Translations$settings$account$en.internal(this._root);
@@ -2664,6 +2788,24 @@ class Translations$discovery$sort$en {
   String get random => 'Random';
 }
 
+// Path: settings.customSources.protocols
+class Translations$settings$customSources$protocols$en {
+  Translations$settings$customSources$protocols$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Danbooru'
+  String get danbooru => 'Danbooru';
+
+  /// en: 'Gelbooru'
+  String get gelbooru => 'Gelbooru';
+
+  /// en: 'Moebooru'
+  String get moebooru => 'Moebooru';
+}
+
 // Path: settings.account.statuses
 class Translations$settings$account$statuses$en {
   Translations$settings$account$statuses$en.internal(this._root);
@@ -2751,6 +2893,21 @@ extension on Translations {
           'booruError.tagLimitReached' => 'This source limits how many tags one search can use. Remove some and try again.',
           'booruError.membersOnly' =>
             'Only members of this source can view this post.',
+          'booruError.customSourceId' => 'The source identifier is not valid.',
+          'booruError.customSourceName' =>
+            'Enter a name of up to 40 characters.',
+          'booruError.customSourceAddress' => 'Use an https address with no port, path or login, such as https://example.org.',
+          'booruError.customSourceHost' => 'Media hosts must be plain host names, up to 8 of them, with no wildcards.',
+          'booruError.customSourceProtocol' =>
+            'Choose Danbooru, Gelbooru or Moebooru.',
+          'booruError.customSourceLimit' =>
+            'You can add up to 16 custom sources.',
+          'booruError.customSourceBuiltin' => 'This site is already built in.',
+          'booruError.customSourceDuplicate' =>
+            'A custom source already uses this site.',
+          'booruError.mediaHostNotAllowed' => ({
+            required Object host,
+          }) => 'The site sent an image address on a host the app does not allow: ${host}. For a custom source, add that host under extra media hosts.',
           'booruError.rateLimited' =>
             'The source is limiting requests. Access will resume shortly.',
           'booruError.challengeRequired' => 'The source requires browser verification. Try opening it in a browser to complete verification, or choose another source.',
@@ -3043,6 +3200,39 @@ extension on Translations {
           'settings.source.defaultSource' => 'Default source',
           'settings.source.supportedRatings' => 'Supported ratings',
           'settings.source.safetyRating' => 'Content rating',
+          'settings.customSources.title' => 'Custom sources',
+          'settings.customSources.add' => 'Add source',
+          'settings.customSources.addTitle' => 'Add source',
+          'settings.customSources.editTitle' => 'Edit source',
+          'settings.customSources.edit' => 'Edit source',
+          'settings.customSources.details' => 'Details',
+          'settings.customSources.name' => 'Name',
+          'settings.customSources.address' => 'Site address',
+          'settings.customSources.addressHelp' => 'Use the https address of the site, for example https://example.org',
+          'settings.customSources.protocol' => 'Protocol',
+          'settings.customSources.protocols.danbooru' => 'Danbooru',
+          'settings.customSources.protocols.gelbooru' => 'Gelbooru',
+          'settings.customSources.protocols.moebooru' => 'Moebooru',
+          'settings.customSources.mediaHosts' => 'Extra media hosts',
+          'settings.customSources.mediaHostsHelp' =>
+            'Optional. Hosts that serve this site\'s images, one per line.',
+          'settings.customSources.none' => 'None',
+          'settings.customSources.test' => 'Test connection',
+          'settings.customSources.testing' => 'Testing connection',
+          'settings.customSources.connected' => 'Connection successful',
+          'settings.customSources.connectionFailed' => 'Connection failed',
+          'settings.customSources.saved' => 'Source saved',
+          'settings.customSources.remove' => 'Remove source',
+          'settings.customSources.removeTitle' => ({
+            required Object source,
+          }) => 'Remove ${source}?',
+          'settings.customSources.removeHelp' => 'The source disappears from the app. Files you already downloaded stay on your device.',
+          'settings.customSources.removeFailed' =>
+            'Could not remove the source',
+          'settings.customSources.disabled' => 'Disabled',
+          'settings.customSources.mediaFailed' =>
+            'The site answered, but its images could not be loaded.',
+          'settings.customSources.routeHint' => 'This site has no saved route yet. Save the source, then refresh routes in Network settings.',
           'settings.account.manageAllSubtitle' =>
             'Source ratings and account settings',
           'settings.account.noAccountRequired' => 'No account needed',
@@ -3361,6 +3551,9 @@ extension on Translations {
                   other: '/ up to ${count} images',
                 ),
           'batchDownload.fetching' => 'Images found so far',
+          _ => null,
+        } ??
+        switch (path) {
           'batchDownload.progress' => ({
             required Object current,
             required Object total,
@@ -3431,9 +3624,6 @@ extension on Translations {
             required Object failed,
           }) => 'Batch finished: ${saved} saved, ${failed} failed or cancelled.',
           'batchDownload.done' => 'Done',
-          _ => null,
-        } ??
-        switch (path) {
           'batchDownload.back' => 'Back',
           'batchDownload.first' => 'First N',
           'batchDownload.addedCount' =>

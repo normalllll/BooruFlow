@@ -97,6 +97,7 @@ impl RouteCache {
     pub async fn initialize(&self) -> BooruResult<RouteCacheState> {
         if let Ok(bytes) = tokio::fs::read(&self.path).await {
             if let Ok(cache) = serde_json::from_slice::<PersistedRouteCache>(&bytes) {
+                let cache = self.without_unknown_hosts(cache);
                 if self.validate_cache_structure(&cache).is_ok() {
                     let mut reports = self.diagnostics.write().map_err(|_| internal_error())?;
                     for mut report in cache.diagnostics.clone() {
@@ -293,6 +294,22 @@ impl RouteCache {
         Ok(())
     }
 
+    fn without_unknown_hosts(&self, mut cache: PersistedRouteCache) -> PersistedRouteCache {
+        cache
+            .routes
+            .retain(|route| self.host_is_allowed(&route.logical_host));
+        cache
+            .diagnostics
+            .retain(|report| self.host_is_allowed(&report.logical_host));
+        cache
+    }
+
+    #[cfg(test)]
+    pub(crate) async fn seed(&self, address: &'static str) -> BooruResult<()> {
+        self.fetch_with(move |_| async move { Ok(vec![address.to_owned()]) })
+            .await
+    }
+
     fn validate_cache_structure(&self, cache: &PersistedRouteCache) -> BooruResult<()> {
         if cache.schema_version != SCHEMA_VERSION
             || cache.provider != self.provider
@@ -433,6 +450,68 @@ fn network_error() -> BooruError {
 mod tests {
     use super::*;
     use crate::booru::source::builtin_sources;
+
+    fn mirror(id: &str, address: &str, hosts: &[&str]) -> SourceDefinition {
+        crate::api::booru_models::CustomSource {
+            id: id.to_owned(),
+            name: "Mirror".to_owned(),
+            address: address.to_owned(),
+            protocol: crate::api::booru_models::BooruProtocol::Danbooru,
+            extra_hosts: hosts.iter().map(|host| (*host).to_owned()).collect(),
+        }
+        .to_definition()
+        .unwrap()
+    }
+
+    #[tokio::test]
+    async fn removing_a_custom_source_keeps_the_routes_of_the_others() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().to_str().unwrap();
+        let mut sources = builtin_sources();
+        sources.push(mirror("custom-abc123", "https://mirror.example.org", &[]));
+        let cache = RouteCache::new(path, &sources);
+        cache.seed("8.8.8.8").await.unwrap();
+        assert!(!cache.candidates("mirror.example.org").is_empty());
+
+        let reloaded = RouteCache::new(path, &builtin_sources());
+        let state = reloaded.initialize().await.unwrap();
+        assert!(state.initialized);
+        assert!(!reloaded.candidates("yande.re").is_empty());
+        assert!(reloaded.candidates("mirror.example.org").is_empty());
+        assert!(state
+            .diagnostics
+            .iter()
+            .all(|report| report.logical_host != "mirror.example.org"));
+        assert!(state
+            .diagnostics
+            .iter()
+            .any(|report| report.logical_host == "yande.re" && report.status == "cached"));
+    }
+
+    #[tokio::test]
+    async fn editing_a_custom_source_keeps_the_routes_that_still_apply() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().to_str().unwrap();
+        let mut before = builtin_sources();
+        before.push(mirror(
+            "custom-abc123",
+            "https://mirror.example.org",
+            &["cdn.example.org"],
+        ));
+        RouteCache::new(path, &before)
+            .seed("8.8.8.8")
+            .await
+            .unwrap();
+
+        let mut after = builtin_sources();
+        after.push(mirror("custom-abc123", "https://other.example.org", &[]));
+        let reloaded = RouteCache::new(path, &after);
+        reloaded.initialize().await.unwrap();
+        assert!(!reloaded.candidates("yande.re").is_empty());
+        assert!(reloaded.candidates("mirror.example.org").is_empty());
+        assert!(reloaded.candidates("cdn.example.org").is_empty());
+        assert!(reloaded.candidates("other.example.org").is_empty());
+    }
 
     #[tokio::test]
     async fn startup_and_new_cdn_hosts_never_query_dns() {

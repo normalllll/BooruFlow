@@ -27,6 +27,7 @@ void main() {
           fallbackMode: NetworkFallbackMode.persistedIpOverride,
           dnsProvider: RouteProvider.uncensoredDns,
           userAgent: 'BooruFlow/flutter-codec-test',
+          customSources: const [],
         ),
       );
       await engine.initializeRouteCache();
