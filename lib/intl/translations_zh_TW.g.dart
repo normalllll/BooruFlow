@@ -193,6 +193,26 @@ class Translations$booruError$zh_TW extends Translations$booruError$en {
   @override
   String get membersOnly => '此作品僅限圖源會員檢視。';
   @override
+  String get customSourceId => '圖源識別碼無效。';
+  @override
+  String get customSourceName => '請輸入不超過 40 個字元的名稱。';
+  @override
+  String get customSourceAddress =>
+      '請使用不含連接埠、路徑與登入資訊的 https 網址，例如 https://example.org。';
+  @override
+  String get customSourceHost => '媒體主機只能是單純的主機名稱，最多 8 個，且不能使用萬用字元。';
+  @override
+  String get customSourceProtocol => '請選擇 Danbooru、Gelbooru 或 Moebooru。';
+  @override
+  String get customSourceLimit => '最多可新增 16 個自訂圖源。';
+  @override
+  String get customSourceBuiltin => '此網站已內建。';
+  @override
+  String get customSourceDuplicate => '已有自訂圖源使用此網站。';
+  @override
+  String mediaHostNotAllowed({required Object host}) =>
+      '網站傳回了應用程式不允許的主機上的圖片網址：${host}。自訂圖源請將該主機新增到額外的媒體主機。';
+  @override
   String get rateLimited => '圖源暫時限制了請求，稍後會自動恢復。';
   @override
   String get challengeRequired => '圖源要求瀏覽器驗證。可嘗試在瀏覽器中開啟圖源完成驗證，或選擇其他圖源。';
@@ -677,6 +697,9 @@ class Translations$settings$zh_TW extends Translations$settings$en {
   @override
   late final Translations$settings$source$zh_TW source =
       Translations$settings$source$zh_TW.internal(_root);
+  @override
+  late final Translations$settings$customSources$zh_TW customSources =
+      Translations$settings$customSources$zh_TW.internal(_root);
   @override
   late final Translations$settings$account$zh_TW account =
       Translations$settings$account$zh_TW.internal(_root);
@@ -1652,6 +1675,71 @@ class Translations$settings$source$zh_TW
   String get safetyRating => '內容分級';
 }
 
+// Path: settings.customSources
+class Translations$settings$customSources$zh_TW
+    extends Translations$settings$customSources$en {
+  Translations$settings$customSources$zh_TW.internal(TranslationsZhTw root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsZhTw _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => '自訂圖源';
+  @override
+  String get add => '新增圖源';
+  @override
+  String get addTitle => '新增圖源';
+  @override
+  String get editTitle => '編輯圖源';
+  @override
+  String get edit => '編輯圖源';
+  @override
+  String get details => '詳細資料';
+  @override
+  String get name => '名稱';
+  @override
+  String get address => '網站網址';
+  @override
+  String get addressHelp => '填寫網站的 https 網址，例如 https://example.org';
+  @override
+  String get protocol => '通訊協定';
+  @override
+  late final Translations$settings$customSources$protocols$zh_TW protocols =
+      Translations$settings$customSources$protocols$zh_TW.internal(_root);
+  @override
+  String get mediaHosts => '額外的媒體主機';
+  @override
+  String get mediaHostsHelp => '選填。提供此網站圖片的主機，每行一個。';
+  @override
+  String get none => '無';
+  @override
+  String get test => '測試連線';
+  @override
+  String get testing => '正在測試連線';
+  @override
+  String get connected => '連線成功';
+  @override
+  String get connectionFailed => '連線失敗';
+  @override
+  String get saved => '圖源已儲存';
+  @override
+  String get remove => '移除圖源';
+  @override
+  String removeTitle({required Object source}) => '移除 ${source}？';
+  @override
+  String get removeHelp => '此圖源會從應用程式中消失，已下載的檔案仍會保留在裝置上。';
+  @override
+  String get removeFailed => '無法移除圖源';
+  @override
+  String get disabled => '已停用';
+  @override
+  String get mediaFailed => '網站有回應，但無法載入圖片。';
+  @override
+  String get routeHint => '此網站還沒有已儲存的路由。請先儲存圖源，再到網路設定中重新整理路由。';
+}
+
 // Path: settings.account
 class Translations$settings$account$zh_TW
     extends Translations$settings$account$en {
@@ -1997,6 +2085,25 @@ class Translations$discovery$sort$zh_TW extends Translations$discovery$sort$en {
   String get random => '隨機';
 }
 
+// Path: settings.customSources.protocols
+class Translations$settings$customSources$protocols$zh_TW
+    extends Translations$settings$customSources$protocols$en {
+  Translations$settings$customSources$protocols$zh_TW.internal(
+    TranslationsZhTw root,
+  ) : this._root = root,
+      super.internal(root);
+
+  final TranslationsZhTw _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get danbooru => 'Danbooru';
+  @override
+  String get gelbooru => 'Gelbooru';
+  @override
+  String get moebooru => 'Moebooru';
+}
+
 // Path: settings.account.statuses
 class Translations$settings$account$statuses$zh_TW
     extends Translations$settings$account$statuses$en {
@@ -2073,6 +2180,19 @@ extension on TranslationsZhTw {
           'booruError.anonymousAccessRefused' => '圖源拒絕了未登入的存取，請稍後再試。',
           'booruError.tagLimitReached' => '標籤數量超過圖源的搜尋上限，請減少後再試。',
           'booruError.membersOnly' => '此作品僅限圖源會員檢視。',
+          'booruError.customSourceId' => '圖源識別碼無效。',
+          'booruError.customSourceName' => '請輸入不超過 40 個字元的名稱。',
+          'booruError.customSourceAddress' =>
+            '請使用不含連接埠、路徑與登入資訊的 https 網址，例如 https://example.org。',
+          'booruError.customSourceHost' => '媒體主機只能是單純的主機名稱，最多 8 個，且不能使用萬用字元。',
+          'booruError.customSourceProtocol' =>
+            '請選擇 Danbooru、Gelbooru 或 Moebooru。',
+          'booruError.customSourceLimit' => '最多可新增 16 個自訂圖源。',
+          'booruError.customSourceBuiltin' => '此網站已內建。',
+          'booruError.customSourceDuplicate' => '已有自訂圖源使用此網站。',
+          'booruError.mediaHostNotAllowed' => ({
+            required Object host,
+          }) => '網站傳回了應用程式不允許的主機上的圖片網址：${host}。自訂圖源請將該主機新增到額外的媒體主機。',
           'booruError.rateLimited' => '圖源暫時限制了請求，稍後會自動恢復。',
           'booruError.challengeRequired' =>
             '圖源要求瀏覽器驗證。可嘗試在瀏覽器中開啟圖源完成驗證，或選擇其他圖源。',
@@ -2321,6 +2441,38 @@ extension on TranslationsZhTw {
           'settings.source.defaultSource' => '預設圖源',
           'settings.source.supportedRatings' => '支援的分級',
           'settings.source.safetyRating' => '內容分級',
+          'settings.customSources.title' => '自訂圖源',
+          'settings.customSources.add' => '新增圖源',
+          'settings.customSources.addTitle' => '新增圖源',
+          'settings.customSources.editTitle' => '編輯圖源',
+          'settings.customSources.edit' => '編輯圖源',
+          'settings.customSources.details' => '詳細資料',
+          'settings.customSources.name' => '名稱',
+          'settings.customSources.address' => '網站網址',
+          'settings.customSources.addressHelp' =>
+            '填寫網站的 https 網址，例如 https://example.org',
+          'settings.customSources.protocol' => '通訊協定',
+          'settings.customSources.protocols.danbooru' => 'Danbooru',
+          'settings.customSources.protocols.gelbooru' => 'Gelbooru',
+          'settings.customSources.protocols.moebooru' => 'Moebooru',
+          'settings.customSources.mediaHosts' => '額外的媒體主機',
+          'settings.customSources.mediaHostsHelp' => '選填。提供此網站圖片的主機，每行一個。',
+          'settings.customSources.none' => '無',
+          'settings.customSources.test' => '測試連線',
+          'settings.customSources.testing' => '正在測試連線',
+          'settings.customSources.connected' => '連線成功',
+          'settings.customSources.connectionFailed' => '連線失敗',
+          'settings.customSources.saved' => '圖源已儲存',
+          'settings.customSources.remove' => '移除圖源',
+          'settings.customSources.removeTitle' => ({
+            required Object source,
+          }) => '移除 ${source}？',
+          'settings.customSources.removeHelp' => '此圖源會從應用程式中消失，已下載的檔案仍會保留在裝置上。',
+          'settings.customSources.removeFailed' => '無法移除圖源',
+          'settings.customSources.disabled' => '已停用',
+          'settings.customSources.mediaFailed' => '網站有回應，但無法載入圖片。',
+          'settings.customSources.routeHint' =>
+            '此網站還沒有已儲存的路由。請先儲存圖源，再到網路設定中重新整理路由。',
           'settings.account.manageAllSubtitle' => '圖源分級與帳號設定',
           'settings.account.noAccountRequired' => '不需帳號',
           'settings.account.openSignInPage' => '開啟登入頁面',
@@ -2624,6 +2776,9 @@ extension on TranslationsZhTw {
                 (_root.$meta.cardinalResolver ??
                 PluralResolvers.cardinal('zh'))(n, other: '/ 最多 ${count} 張'),
           'batchDownload.fetching' => '已找到的圖片',
+          _ => null,
+        } ??
+        switch (path) {
           'batchDownload.progress' => ({
             required Object current,
             required Object total,
@@ -2686,9 +2841,6 @@ extension on TranslationsZhTw {
             required Object failed,
           }) => '批次下載結束：已儲存 ${saved} 張，失敗或取消 ${failed} 張。',
           'batchDownload.done' => '完成',
-          _ => null,
-        } ??
-        switch (path) {
           'batchDownload.back' => '返回',
           'batchDownload.first' => '前 N 張',
           'batchDownload.addedCount' =>

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:booruflow/core/settings/settings_service.dart';
 import 'package:booruflow/features/booru/services/auth_storage.dart';
+import 'package:booruflow/features/booru/services/custom_source_partition.dart';
 import 'package:booruflow/src/rust/api/booru_auth.dart';
 import 'package:booruflow/src/rust/api/booru_engine.dart';
 import 'package:booruflow/src/rust/api/booru_models.dart';
@@ -35,6 +36,10 @@ class BooruService {
 
   BooruEngine get engine => _engine;
   List<BooruSource> get sources => List.unmodifiable(_sources);
+  List<CustomSource> _validCustomSources = const [];
+  List<InvalidCustomSource> _invalidCustomSources = const [];
+  List<CustomSource> get validCustomSources => _validCustomSources;
+  List<InvalidCustomSource> get invalidCustomSources => _invalidCustomSources;
   @visibleForTesting
   void useSourcesForTesting(List<BooruSource> sources) {
     _sources = List.unmodifiable(sources);
@@ -98,16 +103,47 @@ class BooruService {
     _changes.add(null);
   }
 
+  Future<BooruEngine> _newEngine(List<CustomSource> customSources) =>
+      BooruEngine.newInstance(
+        config: BooruEngineConfig(
+          appSupportDirectory: _supportDirectory,
+          proxyUrl: SettingsService.proxyUrl,
+          fallbackMode: SettingsService.networkFallbackMode,
+          dnsProvider: SettingsService.dnsProvider,
+          userAgent: 'BooruFlow/$_version',
+          customSources: customSources,
+        ),
+      );
+
+  Future<void> saveCustomSource(CustomSource source) {
+    final sources = [...SettingsService.customSources];
+    final index = sources.indexWhere((known) => known.id == source.id);
+    if (index < 0) {
+      sources.add(source);
+    } else {
+      sources[index] = source;
+    }
+    return _applyCustomSources(sources);
+  }
+
+  Future<void> removeCustomSource(String sourceId) => _applyCustomSources([
+    for (final source in SettingsService.customSources)
+      if (source.id != sourceId) source,
+  ]);
+
+  Future<void> _applyCustomSources(List<CustomSource> sources) async {
+    SettingsService.customSources = sources;
+    await reconfigureNetwork();
+  }
+
   Future<void> _createEngine() async {
-    _engine = await BooruEngine.newInstance(
-      config: BooruEngineConfig(
-        appSupportDirectory: _supportDirectory,
-        proxyUrl: SettingsService.proxyUrl,
-        fallbackMode: SettingsService.networkFallbackMode,
-        dnsProvider: SettingsService.dnsProvider,
-        userAgent: 'BooruFlow/$_version',
-      ),
+    final partition = await partitionCustomSources(
+      SettingsService.customSources,
+      (source, others) => validateCustomSource(source: source, others: others),
     );
+    _validCustomSources = partition.valid;
+    _invalidCustomSources = partition.invalid;
+    _engine = await _newEngine(partition.valid);
     _sources = await _engine.listSources();
     if (!_sources.any((source) => source.sourceId == _selectedSourceId)) {
       selectSource(_sources.first.sourceId);
@@ -136,8 +172,7 @@ class BooruService {
     notifyChanged();
   }
 
-  AuthState authState(String sourceId) =>
-      _engine.authState(sourceId: sourceId);
+  AuthState authState(String sourceId) => _engine.authState(sourceId: sourceId);
 
   AuthSchema authSchema(String sourceId) =>
       _engine.authSchema(sourceId: sourceId);

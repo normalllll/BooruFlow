@@ -1,6 +1,7 @@
 import 'package:booruflow/app/bundled_fonts.dart';
 import 'package:booruflow/app/icons.g.dart';
 import 'package:booruflow/features/booru/booru_error_presentation.dart';
+import 'package:booruflow/features/booru/services/custom_source_partition.dart';
 import 'package:booruflow/features/booru/web_challenge_logic.dart';
 import 'package:booruflow/features/browse/collection_logic.dart'
     show NoSupportedRatings;
@@ -103,7 +104,7 @@ final appFrostConfig = FrostConfig(
     icon: (context, error) => isBooruRateLimited(error) ? appIcons.clock : null,
     action: (context, error) {
       final sourceId = challengeError(error)?.sourceId;
-      if (sourceId == null) return null;
+      if (sourceId == null || isCustomSourceId(sourceId)) return null;
       return FrostErrorAction(
         label: Translations.of(context).webChallenge.open,
         icon: appIcons.user,

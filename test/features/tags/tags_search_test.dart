@@ -84,6 +84,7 @@ BooruSource _source(String id) => BooruSource(
     supportsAuthenticatedMedia: false,
     supportsBackgroundDownload: true,
   ),
+  isCustom: false,
 );
 
 /// The one tag repository every page reads: history, aliases, common tags and

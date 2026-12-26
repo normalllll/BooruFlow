@@ -86,6 +86,7 @@ BooruSource _source(String id, {String? name, bool popular = false}) =>
         supportsAuthenticatedMedia: false,
         supportsBackgroundDownload: true,
       ),
+      isCustom: false,
     );
 
 BooruPost _post(int id) => BooruPost(

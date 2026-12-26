@@ -316,6 +316,7 @@ pub struct BooruSource {
     pub enabled_by_default: bool,
     pub is_ai_source: bool,
     pub capabilities: SourceCapabilities,
+    pub is_custom: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -370,6 +371,16 @@ pub struct BooruEngineConfig {
     pub fallback_mode: NetworkFallbackMode,
     pub dns_provider: RouteProvider,
     pub user_agent: String,
+    pub custom_sources: Vec<CustomSource>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CustomSource {
+    pub id: String,
+    pub name: String,
+    pub address: String,
+    pub protocol: BooruProtocol,
+    pub extra_hosts: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

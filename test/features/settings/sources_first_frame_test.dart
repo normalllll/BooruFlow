@@ -33,6 +33,7 @@ BooruSource _accountSource(String id) {
       supportsAuthenticatedMedia: false,
       supportsBackgroundDownload: true,
     ),
+    isCustom: false,
   );
 }
 

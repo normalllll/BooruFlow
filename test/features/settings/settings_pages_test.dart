@@ -120,6 +120,7 @@ BooruSource _source(String id) => BooruSource(
     supportsAuthenticatedMedia: false,
     supportsBackgroundDownload: true,
   ),
+  isCustom: false,
 );
 
 class _Engine implements BooruEngine {

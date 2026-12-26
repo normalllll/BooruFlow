@@ -41,7 +41,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.14.0-beta.2";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 181534326;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1038727293;
 
 // Section: executor
 
@@ -1315,6 +1315,69 @@ fn wire__crate__api__booru_engine__BooruEngine_prepare_video_request_impl(
                                 api_request,
                             )
                             .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__booru_engine__BooruEngine_probe_custom_source_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "BooruEngine_probe_custom_source",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<BooruEngine>,
+            >>::sse_decode(&mut deserializer);
+            let api_source =
+                <crate::api::booru_models::CustomSource>::sse_decode(&mut deserializer);
+            let api_proxy_url = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::booru::error::BooruError>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = crate::api::booru_engine::BooruEngine::probe_custom_source(
+                            &*api_that_guard,
+                            api_source,
+                            api_proxy_url,
+                        )
+                        .await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -2772,6 +2835,43 @@ fn wire__crate__api__booru_models__tag_category_default_impl(
         },
     )
 }
+fn wire__crate__api__booru_engine__validate_custom_source_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "validate_custom_source",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_source =
+                <crate::api::booru_models::CustomSource>::sse_decode(&mut deserializer);
+            let api_others =
+                <Vec<crate::api::booru_models::CustomSource>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::booru::error::BooruError>((move || {
+                    let output_ok =
+                        crate::api::booru_engine::validate_custom_source(api_source, api_others)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 
 // Section: related_funcs
 
@@ -2981,12 +3081,15 @@ impl SseDecode for crate::api::booru_models::BooruEngineConfig {
         let mut var_dnsProvider =
             <crate::api::booru_models::RouteProvider>::sse_decode(deserializer);
         let mut var_userAgent = <String>::sse_decode(deserializer);
+        let mut var_customSources =
+            <Vec<crate::api::booru_models::CustomSource>>::sse_decode(deserializer);
         return crate::api::booru_models::BooruEngineConfig {
             app_support_directory: var_appSupportDirectory,
             proxy_url: var_proxyUrl,
             fallback_mode: var_fallbackMode,
             dns_provider: var_dnsProvider,
             user_agent: var_userAgent,
+            custom_sources: var_customSources,
         };
     }
 }
@@ -3111,6 +3214,7 @@ impl SseDecode for crate::api::booru_models::BooruSource {
         let mut var_isAiSource = <bool>::sse_decode(deserializer);
         let mut var_capabilities =
             <crate::api::booru_models::SourceCapabilities>::sse_decode(deserializer);
+        let mut var_isCustom = <bool>::sse_decode(deserializer);
         return crate::api::booru_models::BooruSource {
             source_id: var_sourceId,
             display_name: var_displayName,
@@ -3118,6 +3222,7 @@ impl SseDecode for crate::api::booru_models::BooruSource {
             enabled_by_default: var_enabledByDefault,
             is_ai_source: var_isAiSource,
             capabilities: var_capabilities,
+            is_custom: var_isCustom,
         };
     }
 }
@@ -3227,6 +3332,24 @@ impl SseDecode for crate::api::booru_models::ContentRating {
             3 => crate::api::booru_models::ContentRating::Explicit,
             4 => crate::api::booru_models::ContentRating::Unknown,
             _ => unreachable!("Invalid variant for ContentRating: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::booru_models::CustomSource {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_address = <String>::sse_decode(deserializer);
+        let mut var_protocol = <crate::api::booru_models::BooruProtocol>::sse_decode(deserializer);
+        let mut var_extraHosts = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::booru_models::CustomSource {
+            id: var_id,
+            name: var_name,
+            address: var_address,
+            protocol: var_protocol,
+            extra_hosts: var_extraHosts,
         };
     }
 }
@@ -3479,6 +3602,20 @@ impl SseDecode for Vec<crate::api::booru_models::ContentRating> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::booru_models::ContentRating>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::booru_models::CustomSource> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::booru_models::CustomSource>::sse_decode(
                 deserializer,
             ));
         }
@@ -4532,157 +4669,169 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        23 => wire__crate__api__booru_engine__BooruEngine_probe_source_connection_impl(
+        23 => wire__crate__api__booru_engine__BooruEngine_probe_custom_source_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        24 => wire__crate__api__booru_engine__BooruEngine_refresh_route_cache_impl(
+        24 => wire__crate__api__booru_engine__BooruEngine_probe_source_connection_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__booru_engine__BooruEngine_related_posts_impl(
+        25 => wire__crate__api__booru_engine__BooruEngine_refresh_route_cache_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__booru_engine__BooruEngine_restore_web_challenges_impl(
+        26 => wire__crate__api__booru_engine__BooruEngine_related_posts_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__booru_engine__BooruEngine_resume_download_impl(
+        27 => wire__crate__api__booru_engine__BooruEngine_restore_web_challenges_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__booru_engine__BooruEngine_route_cache_state_impl(
+        28 => wire__crate__api__booru_engine__BooruEngine_resume_download_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => wire__crate__api__booru_engine__BooruEngine_run_windows_web_challenge_impl(
+        29 => wire__crate__api__booru_engine__BooruEngine_route_cache_state_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__booru_engine__BooruEngine_search_impl(
+        30 => wire__crate__api__booru_engine__BooruEngine_run_windows_web_challenge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => wire__crate__api__booru_engine__BooruEngine_search_web_url_impl(
+        31 => wire__crate__api__booru_engine__BooruEngine_search_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__booru_engine__BooruEngine_set_credentials_impl(
+        32 => wire__crate__api__booru_engine__BooruEngine_search_web_url_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => wire__crate__api__booru_engine__BooruEngine_set_web_session_impl(
+        33 => wire__crate__api__booru_engine__BooruEngine_set_credentials_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        34 => wire__crate__api__booru_engine__BooruEngine_stream_media_impl(
+        34 => wire__crate__api__booru_engine__BooruEngine_set_web_session_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__booru_engine__BooruEngine_verify_auth_impl(
+        35 => wire__crate__api__booru_engine__BooruEngine_stream_media_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__booru_engine__BooruEngine_web_challenge_state_impl(
+        36 => wire__crate__api__booru_engine__BooruEngine_verify_auth_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__booru_models__auth_kind_default_impl(
+        37 => wire__crate__api__booru_engine__BooruEngine_web_challenge_state_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        40 => wire__crate__api__booru_auth__auth_status_default_impl(
+        40 => wire__crate__api__booru_models__auth_kind_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__update__call_updater_impl(port, ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__booru_models__checksum_algorithm_default_impl(
+        41 => wire__crate__api__booru_auth__auth_status_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => wire__crate__api__booru_models__content_rating_default_impl(
+        42 => wire__crate__api__update__call_updater_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__booru_models__checksum_algorithm_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__booru_models__media_type_from_mime_impl(
+        44 => wire__crate__api__booru_models__content_rating_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => {
+        45 => wire__crate__api__booru_models__media_type_from_mime_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        46 => {
             wire__crate__api__booru_models__media_type_kind_impl(port, ptr, rust_vec_len, data_len)
         }
-        46 => wire__crate__api__booru_models__media_variant_kind_default_impl(
+        47 => wire__crate__api__booru_models__media_variant_kind_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__booru_models__network_fallback_mode_default_impl(
+        48 => wire__crate__api__booru_models__network_fallback_mode_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__booru_models__post_flags_default_impl(
+        49 => wire__crate__api__booru_models__post_flags_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => wire__crate__api__booru_models__post_key_impl(port, ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__update__run_updater_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__booru_models__sort_order_default_impl(
+        50 => wire__crate__api__booru_models__post_key_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__update__run_updater_impl(port, ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__booru_models__sort_order_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        52 => wire__crate__api__booru_auth__source_credentials_default_impl(
+        53 => wire__crate__api__booru_auth__source_credentials_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__booru_models__tag_category_default_impl(
+        54 => wire__crate__api__booru_models__tag_category_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        55 => wire__crate__api__booru_engine__validate_custom_source_impl(
             port,
             ptr,
             rust_vec_len,
@@ -4708,10 +4857,10 @@ fn pde_ffi_dispatcher_sync_impl(
         2 => {
             wire__crate__api__booru_engine__BooruEngine_auth_state_impl(ptr, rust_vec_len, data_len)
         }
-        37 => {
+        38 => {
             wire__crate__api__booru_download__MediaCancel_cancel_impl(ptr, rust_vec_len, data_len)
         }
-        38 => wire__crate__api__booru_download__MediaCancel_new_impl(ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__booru_download__MediaCancel_new_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -4895,6 +5044,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::booru_models::BooruEngineConf
             self.fallback_mode.into_into_dart().into_dart(),
             self.dns_provider.into_into_dart().into_dart(),
             self.user_agent.into_into_dart().into_dart(),
+            self.custom_sources.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -5043,6 +5193,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::booru_models::BooruSource {
             self.enabled_by_default.into_into_dart().into_dart(),
             self.is_ai_source.into_into_dart().into_dart(),
             self.capabilities.into_into_dart().into_dart(),
+            self.is_custom.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -5231,6 +5382,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::booru_models::ContentRating>
     for crate::api::booru_models::ContentRating
 {
     fn into_into_dart(self) -> crate::api::booru_models::ContentRating {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::booru_models::CustomSource {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.address.into_into_dart().into_dart(),
+            self.protocol.into_into_dart().into_dart(),
+            self.extra_hosts.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::booru_models::CustomSource
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::booru_models::CustomSource>
+    for crate::api::booru_models::CustomSource
+{
+    fn into_into_dart(self) -> crate::api::booru_models::CustomSource {
         self
     }
 }
@@ -6397,6 +6572,7 @@ impl SseEncode for crate::api::booru_models::BooruEngineConfig {
         <crate::api::booru_models::NetworkFallbackMode>::sse_encode(self.fallback_mode, serializer);
         <crate::api::booru_models::RouteProvider>::sse_encode(self.dns_provider, serializer);
         <String>::sse_encode(self.user_agent, serializer);
+        <Vec<crate::api::booru_models::CustomSource>>::sse_encode(self.custom_sources, serializer);
     }
 }
 
@@ -6499,6 +6675,7 @@ impl SseEncode for crate::api::booru_models::BooruSource {
         <bool>::sse_encode(self.enabled_by_default, serializer);
         <bool>::sse_encode(self.is_ai_source, serializer);
         <crate::api::booru_models::SourceCapabilities>::sse_encode(self.capabilities, serializer);
+        <bool>::sse_encode(self.is_custom, serializer);
     }
 }
 
@@ -6595,6 +6772,17 @@ impl SseEncode for crate::api::booru_models::ContentRating {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::api::booru_models::CustomSource {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.address, serializer);
+        <crate::api::booru_models::BooruProtocol>::sse_encode(self.protocol, serializer);
+        <Vec<String>>::sse_encode(self.extra_hosts, serializer);
     }
 }
 
@@ -6794,6 +6982,16 @@ impl SseEncode for Vec<crate::api::booru_models::ContentRating> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::booru_models::ContentRating>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::booru_models::CustomSource> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::booru_models::CustomSource>::sse_encode(item, serializer);
         }
     }
 }

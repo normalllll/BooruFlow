@@ -63,6 +63,7 @@ impl SourceDefinition {
             enabled_by_default: self.enabled_by_default,
             is_ai_source: self.is_ai_source,
             capabilities: self.capabilities.clone(),
+            is_custom: crate::booru::custom_source::is_custom_id(self.id),
         }
     }
 
@@ -80,18 +81,26 @@ impl SourceDefinition {
     }
 }
 
-pub fn builtin_sources() -> Vec<SourceDefinition> {
-    let three_ratings = vec![
+pub(crate) fn moebooru_ratings() -> Vec<ContentRating> {
+    vec![
         ContentRating::General,
         ContentRating::Questionable,
         ContentRating::Explicit,
-    ];
-    let all_ratings = vec![
+    ]
+}
+
+pub(crate) fn all_ratings() -> Vec<ContentRating> {
+    vec![
         ContentRating::General,
         ContentRating::Sensitive,
         ContentRating::Questionable,
         ContentRating::Explicit,
-    ];
+    ]
+}
+
+pub fn builtin_sources() -> Vec<SourceDefinition> {
+    let three_ratings = moebooru_ratings();
+    let all_ratings = all_ratings();
     let mut sources = vec![
         SourceDefinition {
             id: "yande",
@@ -317,13 +326,17 @@ pub fn builtin_sources() -> Vec<SourceDefinition> {
         },
     ];
     for source in &mut sources {
-        source.capabilities.discovery = crate::booru::discovery::capabilities(source);
-        source.capabilities.sorts = crate::booru::capabilities::sort_capabilities(source);
-        if source.family == ProtocolFamily::Gelbooru {
-            source.capabilities.supports_autocomplete = true;
-        }
+        finalize_capabilities(source);
     }
     sources
+}
+
+pub(crate) fn finalize_capabilities(source: &mut SourceDefinition) {
+    source.capabilities.discovery = crate::booru::discovery::capabilities(source);
+    source.capabilities.sorts = crate::booru::capabilities::sort_capabilities(source);
+    if source.family == ProtocolFamily::Gelbooru {
+        source.capabilities.supports_autocomplete = true;
+    }
 }
 
 #[cfg(test)]

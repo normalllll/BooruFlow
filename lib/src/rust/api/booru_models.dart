@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `hash`, `hash`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `hash`, `hash`
 
 Future<String> postKey({required String sourceId, required String postId}) =>
     RustLib.instance.api.crateApiBooruModelsPostKey(
@@ -33,6 +33,7 @@ class BooruEngineConfig {
   final NetworkFallbackMode fallbackMode;
   final RouteProvider dnsProvider;
   final String userAgent;
+  final List<CustomSource> customSources;
 
   const BooruEngineConfig({
     required this.appSupportDirectory,
@@ -40,6 +41,7 @@ class BooruEngineConfig {
     required this.fallbackMode,
     required this.dnsProvider,
     required this.userAgent,
+    required this.customSources,
   });
 
   @override
@@ -48,7 +50,8 @@ class BooruEngineConfig {
       proxyUrl.hashCode ^
       fallbackMode.hashCode ^
       dnsProvider.hashCode ^
-      userAgent.hashCode;
+      userAgent.hashCode ^
+      customSources.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -59,7 +62,8 @@ class BooruEngineConfig {
           proxyUrl == other.proxyUrl &&
           fallbackMode == other.fallbackMode &&
           dnsProvider == other.dnsProvider &&
-          userAgent == other.userAgent;
+          userAgent == other.userAgent &&
+          customSources == other.customSources;
 }
 
 class BooruPost {
@@ -166,6 +170,7 @@ class BooruSource {
   final bool enabledByDefault;
   final bool isAiSource;
   final SourceCapabilities capabilities;
+  final bool isCustom;
 
   const BooruSource({
     required this.sourceId,
@@ -174,6 +179,7 @@ class BooruSource {
     required this.enabledByDefault,
     required this.isAiSource,
     required this.capabilities,
+    required this.isCustom,
   });
 
   @override
@@ -183,7 +189,8 @@ class BooruSource {
       protocol.hashCode ^
       enabledByDefault.hashCode ^
       isAiSource.hashCode ^
-      capabilities.hashCode;
+      capabilities.hashCode ^
+      isCustom.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -195,7 +202,8 @@ class BooruSource {
           protocol == other.protocol &&
           enabledByDefault == other.enabledByDefault &&
           isAiSource == other.isAiSource &&
-          capabilities == other.capabilities;
+          capabilities == other.capabilities &&
+          isCustom == other.isCustom;
 }
 
 class BooruTag {
@@ -331,6 +339,41 @@ enum ContentRating {
 
   static Future<ContentRating> default_() =>
       RustLib.instance.api.crateApiBooruModelsContentRatingDefault();
+}
+
+class CustomSource {
+  final String id;
+  final String name;
+  final String address;
+  final BooruProtocol protocol;
+  final List<String> extraHosts;
+
+  const CustomSource({
+    required this.id,
+    required this.name,
+    required this.address,
+    required this.protocol,
+    required this.extraHosts,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      address.hashCode ^
+      protocol.hashCode ^
+      extraHosts.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CustomSource &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          address == other.address &&
+          protocol == other.protocol &&
+          extraHosts == other.extraHosts;
 }
 
 class DiscoveryCapabilities {

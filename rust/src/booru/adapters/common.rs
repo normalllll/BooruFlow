@@ -1,7 +1,7 @@
 use crate::api::booru_models::{
     Checksum, ChecksumAlgorithm, ContentRating, MediaType, MediaVariantKind, TagCategory,
 };
-use crate::booru::error::{BooruError, BooruResult};
+use crate::booru::error::{BooruError, BooruErrorCode, BooruResult};
 use crate::booru::model::{
     extension_from_url, media_type_from_extension, MediaVariant, PostId, Tag,
 };
@@ -223,8 +223,20 @@ pub fn validate_media_hosts(source: &SourceDefinition, media: &[MediaVariant]) -
     for item in media {
         let url =
             reqwest::Url::parse(&item.url).map_err(|_| BooruError::invalid_response(source.id))?;
-        if url.scheme() != "https" || !url.host_str().is_some_and(|host| source.allows_host(host)) {
+        if url.scheme() != "https" {
             return Err(BooruError::invalid_response(source.id));
+        }
+        match url.host_str() {
+            Some(host) if source.allows_host(host) => {}
+            Some(host) => {
+                return Err(BooruError::new(
+                    BooruErrorCode::InvalidResponse,
+                    Some(source.id),
+                    "booru.error.mediaHostNotAllowed",
+                )
+                .with_details(host.to_owned()));
+            }
+            None => return Err(BooruError::invalid_response(source.id)),
         }
     }
     Ok(())
@@ -271,4 +283,34 @@ fn source_times_keep_offsets_and_mark_naive_timestamps_as_utc() {
     );
     assert_eq!(source_time(Some("invalid".into())), None);
     assert_eq!(source_time(None), None);
+}
+
+#[test]
+fn a_media_host_outside_the_list_is_named_in_the_error() {
+    let source = crate::booru::source::builtin_sources()
+        .into_iter()
+        .find(|source| source.id == "yande")
+        .unwrap();
+    let variant = |url: &str| {
+        media(
+            MediaVariantKind::Thumbnail,
+            Some(url.to_owned()),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+        .unwrap()
+    };
+    assert!(validate_media_hosts(&source, &[variant("https://files.yande.re/a.jpg")]).is_ok());
+    let error =
+        validate_media_hosts(&source, &[variant("https://cdn.evil.test/a.jpg")]).unwrap_err();
+    assert_eq!(error.code, BooruErrorCode::InvalidResponse);
+    assert_eq!(error.user_message_key, "booru.error.mediaHostNotAllowed");
+    assert_eq!(error.details.as_deref(), Some("cdn.evil.test"));
+    let insecure =
+        validate_media_hosts(&source, &[variant("http://files.yande.re/a.jpg")]).unwrap_err();
+    assert_eq!(insecure.user_message_key, "booru.error.invalidResponse");
 }

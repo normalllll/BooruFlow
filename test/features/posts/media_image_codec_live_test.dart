@@ -25,6 +25,7 @@ void main() {
           fallbackMode: NetworkFallbackMode.off,
           dnsProvider: RouteProvider.uncensoredDns,
           userAgent: 'BooruFlow/codec-regression',
+          customSources: const [],
         ),
       );
       final source = Platform.environment['BOORUFLOW_LIVE_SOURCE'] ?? 'yande';

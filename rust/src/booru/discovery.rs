@@ -268,16 +268,23 @@ pub async fn tags(
     let spec = tag_request(source, prefix, page, limit)?;
     // Never reuse the empty-autocomplete path for recommendations.
     let response = ctx.runtime.execute(source, spec).await?;
-    let json = parse_json(source.id, &response.body)?;
-    let values = json
-        .as_array()
-        .or_else(|| json.get("tag").and_then(serde_json::Value::as_array))
-        .ok_or_else(|| BooruError::invalid_response(source.id))?;
-    let items = values
+    let items = suggestions(source.id, &response.body)?;
+    Ok(CommonTagsPage {
+        next_page: if items.len() >= limit as usize {
+            page.checked_add(1)
+        } else {
+            None
+        },
+        items,
+    })
+}
+
+fn suggestions(source_id: &str, body: &[u8]) -> BooruResult<Vec<BooruTagSuggestion>> {
+    tag_values(source_id, body)?
         .iter()
         .map(|value| {
             let name =
-                string(value, "name").ok_or_else(|| BooruError::invalid_response(source.id))?;
+                string(value, "name").ok_or_else(|| BooruError::invalid_response(source_id))?;
             let category = match unsigned(value, "category").or_else(|| unsigned(value, "type")) {
                 Some(1) => TagCategory::Artist,
                 Some(3) => TagCategory::Copyright,
@@ -292,15 +299,64 @@ pub async fn tags(
                 post_count_decimal: string(value, "post_count").or_else(|| string(value, "count")),
             })
         })
-        .collect::<BooruResult<Vec<_>>>()?;
-    Ok(CommonTagsPage {
-        next_page: if items.len() >= limit as usize {
-            page.checked_add(1)
-        } else {
-            None
-        },
-        items,
-    })
+        .collect()
+}
+
+fn tag_values(source_id: &str, body: &[u8]) -> BooruResult<Vec<serde_json::Value>> {
+    if body.iter().all(u8::is_ascii_whitespace) {
+        return Ok(Vec::new());
+    }
+    if body.trim_ascii_start().starts_with(b"<") {
+        return xml_tag_values(source_id, body);
+    }
+    let json = parse_json(source_id, body)?;
+    if let Some(values) = json
+        .as_array()
+        .or_else(|| json.get("tag").and_then(serde_json::Value::as_array))
+    {
+        return Ok(values.clone());
+    }
+    if json.get("@attributes").is_some() {
+        return Ok(Vec::new());
+    }
+    Err(BooruError::invalid_response(source_id))
+}
+
+fn xml_tag_values(source_id: &str, body: &[u8]) -> BooruResult<Vec<serde_json::Value>> {
+    let invalid = || BooruError::invalid_response(source_id);
+    let text = std::str::from_utf8(body).map_err(|_| invalid())?;
+    let document = roxmltree::Document::parse(text).map_err(|_| invalid())?;
+    if !document.root_element().has_tag_name("tags") {
+        return Err(invalid());
+    }
+    Ok(document
+        .root_element()
+        .children()
+        .filter(|node| node.has_tag_name("tag") && node.attribute("name").is_some())
+        .map(|node| {
+            let attribute = |name: &str| {
+                node.attribute(name)
+                    .map_or(serde_json::Value::Null, |value| {
+                        serde_json::Value::String(value.to_owned())
+                    })
+            };
+            serde_json::json!({
+                "name": attribute("name"),
+                "count": attribute("count"),
+                "type": attribute("type"),
+            })
+        })
+        .collect())
+}
+
+fn tag_wildcard(source: &SourceDefinition) -> char {
+    if source.family == ProtocolFamily::Gelbooru
+        && crate::booru::custom_source::is_custom_id(source.id)
+    {
+        '%'
+    } else {
+        '*'
+    }
 }
 
 pub fn tag_request(
@@ -345,7 +401,7 @@ pub fn tag_request(
             ProtocolFamily::Danbooru => "search[name_matches]",
             _ => "name_pattern",
         };
-        query.push((key.into(), format!("{prefix}*")));
+        query.push((key.into(), format!("{prefix}{}", tag_wildcard(source))));
     }
     let url = reqwest::Url::parse(&format!("{}{path}", source.api_base))
         .map_err(|_| BooruError::invalid_response(source.id))?;
@@ -369,6 +425,96 @@ mod tests {
             cursor: None,
         }
     }
+    const XML_TAGS: &[u8] = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<tags type=\"array\" count=\"3\" offset=\"0\">\n  <tag type=\"0\" count=\"1234\" name=\"blue_sky\" ambiguous=\"false\" id=\"1\"/>\n  <tag type=\"4\" count=\"56\" name=\"blue_hair\" ambiguous=\"false\" id=\"2\"/>\n  <tag type=\"1\" count=\"7\" name=\"rock_&amp;_roll\" ambiguous=\"false\" id=\"3\"/>\n</tags>";
+
+    #[test]
+    fn xml_tag_lists_become_suggestions() {
+        let items = suggestions("custom-abc123", XML_TAGS).unwrap();
+        let summary = items
+            .iter()
+            .map(|item| {
+                (
+                    item.value.as_str(),
+                    item.category,
+                    item.post_count_decimal.as_deref(),
+                )
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            summary,
+            [
+                ("blue_sky", TagCategory::General, Some("1234")),
+                ("blue_hair", TagCategory::Character, Some("56")),
+                ("rock_&_roll", TagCategory::Artist, Some("7")),
+            ]
+        );
+    }
+
+    #[test]
+    fn empty_tag_lists_are_empty_in_every_format() {
+        for body in [
+            &b""[..],
+            b"  \n",
+            b"<tags type=\"array\" count=\"0\" offset=\"0\"></tags>",
+            b"<?xml version=\"1.0\"?><tags/>",
+            b"[]",
+            b"{\"@attributes\":{\"limit\":20,\"offset\":0,\"count\":0}}",
+            b"{\"tag\":[]}",
+        ] {
+            assert!(suggestions("custom-abc123", body).unwrap().is_empty());
+        }
+    }
+
+    #[test]
+    fn json_tag_lists_still_parse() {
+        let body =
+            br#"{"@attributes":{"count":1},"tag":[{"id":1,"name":"blue_sky","count":9,"type":0}]}"#;
+        let items = suggestions("gelbooru", body).unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].value, "blue_sky");
+        assert_eq!(items[0].post_count_decimal.as_deref(), Some("9"));
+    }
+
+    #[test]
+    fn pages_that_are_not_tag_lists_are_rejected() {
+        for body in [
+            &b"<html><body>Not found</body></html>"[..],
+            b"<tags><tag name=\"unclosed\">",
+            b"<posts count=\"0\"/>",
+            b"{\"success\":false}",
+            b"not a list",
+        ] {
+            assert!(suggestions("custom-abc123", body).is_err());
+        }
+    }
+
+    #[test]
+    fn custom_gelbooru_sources_use_the_like_wildcard() {
+        let custom = crate::api::booru_models::CustomSource {
+            id: "custom-abc123".to_owned(),
+            name: "Mirror".to_owned(),
+            address: "https://mirror.example.org".to_owned(),
+            protocol: crate::api::booru_models::BooruProtocol::GelbooruDapi,
+            extra_hosts: Vec::new(),
+        }
+        .to_definition()
+        .unwrap();
+        let pattern = |source: &SourceDefinition| {
+            tag_request(source, Some("blue"), 1, 20)
+                .unwrap()
+                .query
+                .into_iter()
+                .find(|(key, _)| key == "name_pattern")
+                .map(|(_, value)| value)
+        };
+        assert_eq!(pattern(&custom).as_deref(), Some("blue%"));
+        let built_in = crate::booru::source::builtin_sources()
+            .into_iter()
+            .find(|source| source.id == "gelbooru")
+            .unwrap();
+        assert_eq!(pattern(&built_in).as_deref(), Some("blue*"));
+    }
+
     #[test]
     fn source_capabilities_and_validation_agree() {
         for source in crate::booru::source::builtin_sources() {

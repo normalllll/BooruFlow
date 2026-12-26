@@ -151,6 +151,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommonTagsRequest dco_decode_box_autoadd_common_tags_request(dynamic raw);
 
   @protected
+  CustomSource dco_decode_box_autoadd_custom_source(dynamic raw);
+
+  @protected
   DownloadRequest dco_decode_box_autoadd_download_request(dynamic raw);
 
   @protected
@@ -213,6 +216,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ContentRating dco_decode_content_rating(dynamic raw);
 
   @protected
+  CustomSource dco_decode_custom_source(dynamic raw);
+
+  @protected
   DiscoveryCapabilities dco_decode_discovery_capabilities(dynamic raw);
 
   @protected
@@ -256,6 +262,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ContentRating> dco_decode_list_content_rating(dynamic raw);
+
+  @protected
+  List<CustomSource> dco_decode_list_custom_source(dynamic raw);
 
   @protected
   List<HttpHeader> dco_decode_list_http_header(dynamic raw);
@@ -568,6 +577,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  CustomSource sse_decode_box_autoadd_custom_source(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   DownloadRequest sse_decode_box_autoadd_download_request(
     SseDeserializer deserializer,
   );
@@ -650,6 +664,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ContentRating sse_decode_content_rating(SseDeserializer deserializer);
 
   @protected
+  CustomSource sse_decode_custom_source(SseDeserializer deserializer);
+
+  @protected
   DiscoveryCapabilities sse_decode_discovery_capabilities(
     SseDeserializer deserializer,
   );
@@ -697,6 +714,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ContentRating> sse_decode_list_content_rating(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<CustomSource> sse_decode_list_custom_source(
     SseDeserializer deserializer,
   );
 
@@ -1080,6 +1102,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_custom_source(
+    CustomSource self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_download_request(
     DownloadRequest self,
     SseSerializer serializer,
@@ -1188,6 +1216,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_content_rating(ContentRating self, SseSerializer serializer);
 
   @protected
+  void sse_encode_custom_source(CustomSource self, SseSerializer serializer);
+
+  @protected
   void sse_encode_discovery_capabilities(
     DiscoveryCapabilities self,
     SseSerializer serializer,
@@ -1250,6 +1281,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_content_rating(
     List<ContentRating> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_custom_source(
+    List<CustomSource> self,
     SseSerializer serializer,
   );
 

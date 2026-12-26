@@ -89,6 +89,7 @@ BooruSource _source(
       supportsAuthenticatedMedia: false,
       supportsBackgroundDownload: true,
     ),
+    isCustom: false,
   );
 }
 

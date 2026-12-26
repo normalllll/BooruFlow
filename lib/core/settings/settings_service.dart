@@ -89,6 +89,7 @@ class SettingsService {
   static const _proxyUrlKey = 'booruProxyUrl';
   static const _ratingsKey = 'booruRatings';
   static const _networkChecksKey = 'booruNetworkChecks';
+  static const _customSourcesKey = 'booruCustomSources';
 
   static const _settingKeys = {
     legacySettingsVersionKey,
@@ -112,6 +113,7 @@ class SettingsService {
     _proxyUrlKey,
     _ratingsKey,
     _networkChecksKey,
+    _customSourcesKey,
   };
 
   static final Map<String, dynamic> _map = {};
@@ -342,6 +344,51 @@ class SettingsService {
   static set ratings(List<ContentRating> value) =>
       _write(_ratingsKey, value.map((rating) => rating.name).toList());
 
+  static List<CustomSource> get customSources {
+    final values = _map[_customSourcesKey];
+    if (values is! List) return const [];
+    return values
+        .map(_customSourceFromStored)
+        .whereType<CustomSource>()
+        .toList(growable: false);
+  }
+
+  static set customSources(List<CustomSource> value) =>
+      _write(_customSourcesKey, value.map(_customSourceToStored).toList());
+
+  static Map<String, dynamic> _customSourceToStored(CustomSource source) => {
+    'id': source.id,
+    'name': source.name,
+    'address': source.address,
+    'protocol': source.protocol.name,
+    'extraHosts': source.extraHosts,
+  };
+
+  static CustomSource? _customSourceFromStored(dynamic value) {
+    if (value is! Map) return null;
+    final id = value['id'];
+    final name = value['name'];
+    final address = value['address'];
+    final hosts = value['extraHosts'];
+    final protocol = BooruProtocol.values
+        .where((protocol) => protocol.name == value['protocol'])
+        .firstOrNull;
+    if (id is! String ||
+        name is! String ||
+        address is! String ||
+        hosts is! List ||
+        protocol == null) {
+      return null;
+    }
+    return CustomSource(
+      id: id,
+      name: name,
+      address: address,
+      protocol: protocol,
+      extraHosts: hosts.whereType<String>().toList(growable: false),
+    );
+  }
+
   static Future<void> initialize({SettingsServiceStore? store}) async {
     _store = store ?? await HiveSettingsServiceStore.open();
     final stored = await upgradeLegacySettings(
@@ -410,6 +457,7 @@ class SettingsService {
       _defaultSourceIdKey ||
       _networkChecksKey ||
       _proxyUrlKey => value is String,
+      _customSourcesKey => value is List,
       _ratingsKey =>
         value is List &&
             value.every(

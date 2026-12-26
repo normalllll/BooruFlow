@@ -1,5 +1,5 @@
 use crate::api::booru_auth::{AuthState, AuthStatus};
-use crate::api::booru_models::{MediaVariantKind, SortOrder, TagCategory};
+use crate::api::booru_models::{AuthKind, MediaVariantKind, SortOrder, TagCategory};
 use crate::booru::adapter::{BooruAdapter, RequestContext};
 use crate::booru::adapters::common::{
     boolean, md5_checksum, media, parent_id, parse_json, rating, signed32, string, tag_list,
@@ -12,6 +12,10 @@ use crate::booru::source::SourceDefinition;
 use async_trait::async_trait;
 use serde_json::Value;
 
+fn uses_public_pages(auth_kind: AuthKind, status: AuthStatus) -> bool {
+    auth_kind != AuthKind::None && status == AuthStatus::NotConfigured
+}
+
 pub struct GelbooruAdapter {
     definition: SourceDefinition,
 }
@@ -22,6 +26,9 @@ impl GelbooruAdapter {
     }
 
     fn parse_posts(&self, bytes: &[u8]) -> BooruResult<Vec<Post>> {
+        if bytes.iter().all(u8::is_ascii_whitespace) {
+            return Ok(Vec::new());
+        }
         let json = parse_json(self.definition.id, bytes)?;
         let values = match &json {
             Value::Array(values) => values,
@@ -114,6 +121,13 @@ impl GelbooruAdapter {
                 ..PostFlags::default()
             },
         })
+    }
+
+    fn uses_public_pages(&self, ctx: &RequestContext) -> BooruResult<bool> {
+        Ok(uses_public_pages(
+            self.definition.capabilities.auth_kind,
+            ctx.runtime.auth_state(self.definition.id)?.status,
+        ))
     }
 
     fn request(&self, tags: &str, limit: u32, page: u32) -> BooruResult<RequestSpec> {
@@ -314,7 +328,7 @@ impl BooruAdapter for GelbooruAdapter {
         let (tags, seed) = resolve_sort(&query.text, query.sort, cursor_seed, random_seed)?;
         let next = |page: u32| format_cursor(page, seed);
         let limit = query.page_size.clamp(1, self.definition.max_page_size);
-        if ctx.runtime.auth_state(self.definition.id)?.status == AuthStatus::NotConfigured {
+        if self.uses_public_pages(ctx)? {
             let response = ctx
                 .runtime
                 .execute(&self.definition, self.public_listing_request(&tags, page)?)
@@ -350,7 +364,7 @@ impl BooruAdapter for GelbooruAdapter {
         if id.0.is_empty() || !id.0.bytes().all(|byte| byte.is_ascii_digit()) {
             return Err(BooruError::invalid_request(Some(self.definition.id)));
         }
-        if ctx.runtime.auth_state(self.definition.id)?.status == AuthStatus::NotConfigured {
+        if self.uses_public_pages(ctx)? {
             let response = ctx
                 .runtime
                 .execute(&self.definition, self.public_detail_request(id)?)
@@ -511,6 +525,43 @@ mod tests {
     use super::*;
     use crate::api::booru_models::ContentRating;
     use crate::booru::source::builtin_sources;
+
+    #[test]
+    fn only_sources_with_credentials_fall_back_to_public_pages() {
+        for status in [
+            AuthStatus::NotConfigured,
+            AuthStatus::ConfiguredUnverified,
+            AuthStatus::Verified,
+            AuthStatus::Rejected,
+        ] {
+            assert!(!uses_public_pages(AuthKind::None, status));
+            assert_eq!(
+                uses_public_pages(AuthKind::UserIdApiKey, status),
+                status == AuthStatus::NotConfigured
+            );
+        }
+    }
+
+    #[test]
+    fn built_in_gelbooru_keeps_its_fallback_and_custom_sources_skip_it() {
+        let built_in = adapter();
+        assert!(uses_public_pages(
+            built_in.definition.capabilities.auth_kind,
+            AuthStatus::NotConfigured
+        ));
+        let custom = crate::api::booru_models::CustomSource {
+            id: "custom-abc123".to_owned(),
+            name: "Mirror".to_owned(),
+            address: "https://mirror.example.org".to_owned(),
+            protocol: crate::api::booru_models::BooruProtocol::GelbooruDapi,
+            extra_hosts: Vec::new(),
+        };
+        let definition = custom.to_definition().unwrap();
+        assert!(!uses_public_pages(
+            definition.capabilities.auth_kind,
+            AuthStatus::NotConfigured
+        ));
+    }
 
     fn adapter() -> GelbooruAdapter {
         GelbooruAdapter::new(
@@ -704,6 +755,9 @@ mod tests {
     fn empty_and_invalid_list_fixtures_are_distinct() {
         assert!(adapter().parse_posts(br#"{"post":[]}"#).unwrap().is_empty());
         assert!(adapter().parse_posts(b"<html>").is_err());
+        for empty in [&b""[..], b" ", b"\r\n\t "] {
+            assert!(adapter().parse_posts(empty).unwrap().is_empty());
+        }
     }
 
     #[test]

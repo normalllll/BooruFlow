@@ -44,6 +44,7 @@ BooruSource testSource(String id) => BooruSource(
     supportsAuthenticatedMedia: false,
     supportsBackgroundDownload: true,
   ),
+  isCustom: false,
 );
 
 class SearchRepositoryFake extends TagSuggestionRepository {

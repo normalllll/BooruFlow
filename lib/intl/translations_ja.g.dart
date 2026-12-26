@@ -192,6 +192,27 @@ class _Translations$booruError$ja extends Translations$booruError$en {
   @override
   String get membersOnly => 'この投稿は画像ソースの会員のみ閲覧できます。';
   @override
+  String get customSourceId => 'サイトの識別子が無効です。';
+  @override
+  String get customSourceName => '名前は40文字以内で入力してください。';
+  @override
+  String get customSourceAddress =>
+      'ポート、パス、ログイン情報を含まない https アドレスを入力してください。例: https://example.org';
+  @override
+  String get customSourceHost => 'メディアホストはホスト名のみ、最大8個まで入力できます。ワイルドカードは使用できません。';
+  @override
+  String get customSourceProtocol =>
+      'Danbooru、Gelbooru、Moebooru のいずれかを選んでください。';
+  @override
+  String get customSourceLimit => 'カスタムサイトは16件まで追加できます。';
+  @override
+  String get customSourceBuiltin => 'このサイトはすでに組み込まれています。';
+  @override
+  String get customSourceDuplicate => 'このサイトはすでにカスタムサイトとして登録されています。';
+  @override
+  String mediaHostNotAllowed({required Object host}) =>
+      'サイトが許可されていないホストの画像アドレスを返しました: ${host}。カスタムサイトの場合は、そのホストを追加のメディアホストに追加してください。';
+  @override
   String get rateLimited => '画像ソースが一時的にリクエストを制限しています。しばらくお待ちください。';
   @override
   String get challengeRequired =>
@@ -680,6 +701,9 @@ class _Translations$settings$ja extends Translations$settings$en {
   @override
   late final _Translations$settings$source$ja source =
       _Translations$settings$source$ja._(_root);
+  @override
+  late final _Translations$settings$customSources$ja customSources =
+      _Translations$settings$customSources$ja._(_root);
   @override
   late final _Translations$settings$account$ja account =
       _Translations$settings$account$ja._(_root);
@@ -1665,6 +1689,72 @@ class _Translations$settings$source$ja extends Translations$settings$source$en {
   String get safetyRating => 'レーティング';
 }
 
+// Path: settings.customSources
+class _Translations$settings$customSources$ja
+    extends Translations$settings$customSources$en {
+  _Translations$settings$customSources$ja._(TranslationsJa root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsJa _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => 'カスタムサイト';
+  @override
+  String get add => 'サイトを追加';
+  @override
+  String get addTitle => 'サイトを追加';
+  @override
+  String get editTitle => 'サイトを編集';
+  @override
+  String get edit => 'サイトを編集';
+  @override
+  String get details => '詳細';
+  @override
+  String get name => '名前';
+  @override
+  String get address => 'サイトのアドレス';
+  @override
+  String get addressHelp => 'サイトの https アドレスを入力します。例: https://example.org';
+  @override
+  String get protocol => 'プロトコル';
+  @override
+  late final _Translations$settings$customSources$protocols$ja protocols =
+      _Translations$settings$customSources$protocols$ja._(_root);
+  @override
+  String get mediaHosts => '追加のメディアホスト';
+  @override
+  String get mediaHostsHelp => '任意。このサイトの画像を配信するホストを1行に1つずつ入力します。';
+  @override
+  String get none => 'なし';
+  @override
+  String get test => '接続をテスト';
+  @override
+  String get testing => '接続をテスト中';
+  @override
+  String get connected => '接続に成功しました';
+  @override
+  String get connectionFailed => '接続に失敗しました';
+  @override
+  String get saved => 'サイトを保存しました';
+  @override
+  String get remove => 'サイトを削除';
+  @override
+  String removeTitle({required Object source}) => '${source} を削除しますか？';
+  @override
+  String get removeHelp => 'このサイトはアプリから削除されます。ダウンロード済みのファイルはデバイスに残ります。';
+  @override
+  String get removeFailed => 'サイトを削除できませんでした';
+  @override
+  String get disabled => '無効';
+  @override
+  String get mediaFailed => 'サイトは応答しましたが、画像を読み込めませんでした。';
+  @override
+  String get routeHint =>
+      'このサイトにはまだ保存済みのルートがありません。サイトを保存してから、ネットワーク設定でルートを更新してください。';
+}
+
 // Path: settings.account
 class _Translations$settings$account$ja
     extends Translations$settings$account$en {
@@ -2010,6 +2100,24 @@ class _Translations$discovery$sort$ja extends Translations$discovery$sort$en {
   String get random => 'ランダム';
 }
 
+// Path: settings.customSources.protocols
+class _Translations$settings$customSources$protocols$ja
+    extends Translations$settings$customSources$protocols$en {
+  _Translations$settings$customSources$protocols$ja._(TranslationsJa root)
+    : this._root = root,
+      super.internal(root);
+
+  final TranslationsJa _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get danbooru => 'Danbooru';
+  @override
+  String get gelbooru => 'Gelbooru';
+  @override
+  String get moebooru => 'Moebooru';
+}
+
 // Path: settings.account.statuses
 class _Translations$settings$account$statuses$ja
     extends Translations$settings$account$statuses$en {
@@ -2089,6 +2197,20 @@ extension on TranslationsJa {
           'booruError.tagLimitReached' =>
             'この画像ソースでは一度に検索できるタグ数に上限があります。タグを減らしてください。',
           'booruError.membersOnly' => 'この投稿は画像ソースの会員のみ閲覧できます。',
+          'booruError.customSourceId' => 'サイトの識別子が無効です。',
+          'booruError.customSourceName' => '名前は40文字以内で入力してください。',
+          'booruError.customSourceAddress' =>
+            'ポート、パス、ログイン情報を含まない https アドレスを入力してください。例: https://example.org',
+          'booruError.customSourceHost' =>
+            'メディアホストはホスト名のみ、最大8個まで入力できます。ワイルドカードは使用できません。',
+          'booruError.customSourceProtocol' =>
+            'Danbooru、Gelbooru、Moebooru のいずれかを選んでください。',
+          'booruError.customSourceLimit' => 'カスタムサイトは16件まで追加できます。',
+          'booruError.customSourceBuiltin' => 'このサイトはすでに組み込まれています。',
+          'booruError.customSourceDuplicate' => 'このサイトはすでにカスタムサイトとして登録されています。',
+          'booruError.mediaHostNotAllowed' => ({
+            required Object host,
+          }) => 'サイトが許可されていないホストの画像アドレスを返しました: ${host}。カスタムサイトの場合は、そのホストを追加のメディアホストに追加してください。',
           'booruError.rateLimited' => '画像ソースが一時的にリクエストを制限しています。しばらくお待ちください。',
           'booruError.challengeRequired' =>
             '画像ソースでブラウザによる確認が必要です。ブラウザで開いて確認を完了するか、別の画像ソースを選択してください。',
@@ -2348,6 +2470,40 @@ extension on TranslationsJa {
           'settings.source.defaultSource' => '既定のサイト',
           'settings.source.supportedRatings' => '対応するレーティング',
           'settings.source.safetyRating' => 'レーティング',
+          'settings.customSources.title' => 'カスタムサイト',
+          'settings.customSources.add' => 'サイトを追加',
+          'settings.customSources.addTitle' => 'サイトを追加',
+          'settings.customSources.editTitle' => 'サイトを編集',
+          'settings.customSources.edit' => 'サイトを編集',
+          'settings.customSources.details' => '詳細',
+          'settings.customSources.name' => '名前',
+          'settings.customSources.address' => 'サイトのアドレス',
+          'settings.customSources.addressHelp' =>
+            'サイトの https アドレスを入力します。例: https://example.org',
+          'settings.customSources.protocol' => 'プロトコル',
+          'settings.customSources.protocols.danbooru' => 'Danbooru',
+          'settings.customSources.protocols.gelbooru' => 'Gelbooru',
+          'settings.customSources.protocols.moebooru' => 'Moebooru',
+          'settings.customSources.mediaHosts' => '追加のメディアホスト',
+          'settings.customSources.mediaHostsHelp' =>
+            '任意。このサイトの画像を配信するホストを1行に1つずつ入力します。',
+          'settings.customSources.none' => 'なし',
+          'settings.customSources.test' => '接続をテスト',
+          'settings.customSources.testing' => '接続をテスト中',
+          'settings.customSources.connected' => '接続に成功しました',
+          'settings.customSources.connectionFailed' => '接続に失敗しました',
+          'settings.customSources.saved' => 'サイトを保存しました',
+          'settings.customSources.remove' => 'サイトを削除',
+          'settings.customSources.removeTitle' => ({
+            required Object source,
+          }) => '${source} を削除しますか？',
+          'settings.customSources.removeHelp' =>
+            'このサイトはアプリから削除されます。ダウンロード済みのファイルはデバイスに残ります。',
+          'settings.customSources.removeFailed' => 'サイトを削除できませんでした',
+          'settings.customSources.disabled' => '無効',
+          'settings.customSources.mediaFailed' => 'サイトは応答しましたが、画像を読み込めませんでした。',
+          'settings.customSources.routeHint' =>
+            'このサイトにはまだ保存済みのルートがありません。サイトを保存してから、ネットワーク設定でルートを更新してください。',
           'settings.account.manageAllSubtitle' => 'サイトのレーティングとアカウント設定',
           'settings.account.noAccountRequired' => 'アカウント不要',
           'settings.account.openSignInPage' => 'ログインページを開く',
@@ -2656,6 +2812,9 @@ extension on TranslationsJa {
                 (_root.$meta.cardinalResolver ??
                 PluralResolvers.cardinal('ja'))(n, other: '/ 最大 ${count} 枚'),
           'batchDownload.fetching' => '見つかった画像',
+          _ => null,
+        } ??
+        switch (path) {
           'batchDownload.progress' => ({
             required Object current,
             required Object total,
@@ -2726,9 +2885,6 @@ extension on TranslationsJa {
             required Object failed,
           }) => '一括ダウンロード終了：${saved} 枚を保存、${failed} 枚が失敗またはキャンセル。',
           'batchDownload.done' => '完了',
-          _ => null,
-        } ??
-        switch (path) {
           'batchDownload.back' => '戻る',
           'batchDownload.first' => '先頭 N 枚',
           'batchDownload.addedCount' =>

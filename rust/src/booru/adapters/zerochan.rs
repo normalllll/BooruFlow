@@ -945,6 +945,7 @@ mod tests {
                 fallback_mode: NetworkFallbackMode::Off,
                 dns_provider: crate::api::booru_models::RouteProvider::UncensoredDns,
                 user_agent: format!("BooruFlow/{}", env!("CARGO_PKG_VERSION")),
+                custom_sources: Vec::new(),
             },
             &sources,
             Arc::new(SessionStore::default()),
